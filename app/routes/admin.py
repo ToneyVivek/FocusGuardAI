@@ -359,6 +359,79 @@ def download_employee_report_pdf(
     )
 
 
+@router.post("/employees/{employee_id}/promote")
+def promote_employee(
+    employee_id: int,
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin_with_org),
+):
+    """
+    Promote an employee to ADMIN role (Admin only).
+    Admin can only promote employees within their own organization.
+    """
+    from app.models.models import UserRole
+    
+    # Get the employee
+    employee = db.query(User).filter(
+        User.id == employee_id,
+        User.is_deleted == False
+    ).first()
+    
+    if not employee:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Employee not found"
+        )
+    
+    # Verify employee belongs to the caller's organization (tenant isolation)
+    if employee.organization_id != current_admin.organization_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Employee belongs to another organization"
+        )
+    
+    # Verify current role is EMPLOYEE
+    if employee.role != UserRole.EMPLOYEE:
+        if employee.role == UserRole.ADMIN:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="User is already an admin"
+            )
+        elif employee.role == UserRole.SUPER_ADMIN:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot promote a SUPER_ADMIN"
+            )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid role for promotion"
+            )
+    
+    # Promote to ADMIN
+    employee.role = UserRole.ADMIN
+    
+    try:
+        db.commit()
+        
+        from app.services.audit import create_audit_log
+        create_audit_log(
+            db=db,
+            action="EMPLOYEE_PROMOTED_TO_ADMIN",
+            user_id=current_admin.id,
+            organization_id=current_admin.organization_id,
+            metadata=f"Admin {current_admin.email} promoted employee {employee.email} to ADMIN role"
+        )
+        
+        return {"message": "Employee promoted to admin successfully"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to promote employee"
+        )
+
+
 @router.get("/employee/{employee_id}")
 def get_employee_profile(
     employee_id: int,

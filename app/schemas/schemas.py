@@ -3,7 +3,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.models.models import UserRole
+from app.models.models import UserRole, OrganizationStatus
 
 
 # ----------------- User Schemas -----------------
@@ -26,7 +26,7 @@ class UserResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, exclude={'hashed_password'})
 
 
 # ----------------- Token Schemas -----------------
@@ -87,6 +87,9 @@ class LogoutRequest(BaseModel):
 # ----------------- Organization Schemas -----------------
 class OrganizationCreate(BaseModel):
     organization_name: str = Field(..., min_length=2, max_length=100)
+    industry: Optional[str] = Field(None, max_length=100)
+    address: Optional[str] = Field(None, max_length=500)
+    timezone: Optional[str] = Field(None, max_length=50)
 
 
 class OrganizationSummary(BaseModel):
@@ -100,6 +103,10 @@ class OrganizationSummary(BaseModel):
 class OrganizationResponse(BaseModel):
     id: int
     organization_name: str
+    industry: Optional[str] = None
+    address: Optional[str] = None
+    timezone: Optional[str] = None
+    status: OrganizationStatus
     created_at: datetime
     updated_at: datetime
     is_deleted: bool

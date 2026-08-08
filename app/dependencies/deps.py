@@ -28,7 +28,13 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def verify_tenant_access(user: User, org_id: int) -> None:
-    """Enforces multi-tenant isolation. Prevents cross-organization data leakage."""
+    """Enforces multi-tenant isolation. Prevents cross-organization data leakage.
+    
+    SUPER_ADMIN bypasses tenant access checks as they manage all organizations.
+    """
+    if user.role == UserRole.SUPER_ADMIN:
+        return
+    
     if user.organization_id is None or user.organization_id != org_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -115,3 +121,13 @@ def get_current_admin_with_org(
             detail="Admin must belong to an organization to perform this action.",
         )
     return current_admin
+
+
+def get_current_super_admin(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency requiring the SUPER_ADMIN role."""
+    if current_user.role != UserRole.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: Super Admin privileges required",
+        )
+    return current_user

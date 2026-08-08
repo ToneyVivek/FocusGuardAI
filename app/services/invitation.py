@@ -33,11 +33,14 @@ def create_user_invitation(
     organization_id: int,
     invited_by_id: int,
     background_tasks: BackgroundTasks,
+    role: str = "EMPLOYEE",
 ) -> Invitation:
     """
-    Creates a secure registration token for a new employee, saves it,
+    Creates a secure registration token for a new user (ADMIN or EMPLOYEE), saves it,
     and registers the invitation email to be sent in the background.
     """
+    from app.models.models import UserRole
+    
     normalized_email = normalize_email(email)
     
     inviter = (
@@ -85,6 +88,15 @@ def create_user_invitation(
     token = secrets.token_urlsafe(32)
     expires_at = datetime.now(timezone.utc) + timedelta(hours=INVITATION_EXPIRY_HOURS)
 
+    # Validate role
+    try:
+        user_role = UserRole(role)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid role: {role}. Must be one of: ADMIN, EMPLOYEE"
+        )
+
     db_invite = Invitation(
         email=normalized_email,
         invitation_token=token,
@@ -92,6 +104,7 @@ def create_user_invitation(
         invited_by=invited_by_id,
         expires_at=expires_at,
         is_used=False,
+        role=user_role,
     )
 
     db.add(db_invite)
@@ -104,7 +117,7 @@ def create_user_invitation(
             action="invitation_sent",
             user_id=invited_by_id,
             organization_id=organization_id,
-            metadata={"email": normalized_email, "invitation_id": db_invite.id},
+            metadata={"email": normalized_email, "invitation_id": db_invite.id, "role": role},
         )
         db.commit()
     except Exception as e:
@@ -117,7 +130,7 @@ def create_user_invitation(
         token=token,
     )
 
-    logger.info("User invitation queued for %s in organization %s", normalized_email, org.organization_name)
+    logger.info("User invitation queued for %s in organization %s with role %s", normalized_email, org.organization_name, role)
     return db_invite
 
 
@@ -125,7 +138,11 @@ def process_onboarding_setup(db: Session, setup_in: OnboardingSetup) -> User:
     """
     Validates the invitation token and, if successful, creates the user
     profile and marks the token as used.
+    Handles both ADMIN and EMPLOYEE roles from invitation.
     """
+    from app.models.models import UserRole, OrganizationStatus
+    from app.services.auth import create_user_with_role
+    
     invitation = (
         db.query(Invitation)
         .filter(Invitation.invitation_token == setup_in.token, Invitation.is_deleted == False)
@@ -162,13 +179,24 @@ def process_onboarding_setup(db: Session, setup_in: OnboardingSetup) -> User:
         )
 
     try:
-        new_user = create_employee_user(
+        # Create user with the role from invitation
+        new_user = create_user_with_role(
             db=db,
             email=invitation.email,
             full_name=setup_in.full_name,
             password=setup_in.password,
             organization_id=invitation.organization_id,
+            role=invitation.role,
         )
+
+        # If this is an ADMIN invitation, set organization owner and activate organization
+        if invitation.role == UserRole.ADMIN:
+            org = db.query(Organization).filter(Organization.id == invitation.organization_id).first()
+            if org:
+                org.owner_admin_id = new_user.id
+                org.status = OrganizationStatus.ACTIVE
+                db.add(org)
+                db.commit()
 
         invitation.is_used = True
         db.add(invitation)
@@ -181,15 +209,16 @@ def process_onboarding_setup(db: Session, setup_in: OnboardingSetup) -> User:
                 action="onboarding_completed",
                 user_id=new_user.id,
                 organization_id=new_user.organization_id,
-                metadata={"email": new_user.email, "invitation_id": invitation.id},
+                metadata={"email": new_user.email, "invitation_id": invitation.id, "role": str(invitation.role)},
             )
         except Exception as e:
             logger.error(f"Failed to create audit log for onboarding completion: {e}")
         
         logger.info(
-            "User %s onboarded to organization ID %s",
+            "User %s onboarded to organization ID %s with role %s",
             new_user.email,
             invitation.organization_id,
+            invitation.role,
         )
         return new_user
     except Exception:

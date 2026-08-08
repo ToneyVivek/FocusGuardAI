@@ -151,3 +151,47 @@ def create_employee_user(
         organization_id,
     )
     return db_user
+
+
+def create_user_with_role(
+    db: Session,
+    email: str,
+    full_name: str,
+    password: str,
+    organization_id: int,
+    role: UserRole,
+) -> User:
+    """
+    Internal service function — creates a user with specified role (ADMIN or EMPLOYEE).
+    Only callable from the invitation onboarding flow, never from public registration.
+    
+    IMPORTANT: This function does NOT commit. The caller must handle transaction lifecycle.
+    This ensures the user creation and invitation marking happen atomically.
+    """
+    normalized_email = normalize_email(email)
+    
+    if _get_active_user_by_email(db, normalized_email):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A user with this email is already registered.",
+        )
+
+    db_user = User(
+        email=normalized_email,
+        full_name=full_name,
+        hashed_password=get_password_hash(password),
+        role=role,
+        organization_id=organization_id,
+        is_active=True,
+    )
+    db.add(db_user)
+    db.flush()
+    db.refresh(db_user)
+    logger.info(
+        "User created with role %s: %s (ID: %s, Org: %s)",
+        role,
+        db_user.email,
+        db_user.id,
+        organization_id,
+    )
+    return db_user

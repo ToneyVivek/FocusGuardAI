@@ -9,8 +9,16 @@ from app.database.session import Base
 
 
 class UserRole(str, enum.Enum):
+    SUPER_ADMIN = "SUPER_ADMIN"
     ADMIN = "ADMIN"
     EMPLOYEE = "EMPLOYEE"
+
+
+class OrganizationStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    ACTIVE = "ACTIVE"
+    SUSPENDED = "SUSPENDED"
+    ARCHIVED = "ARCHIVED"
 
 
 class WebsiteCategory(str, enum.Enum):
@@ -75,7 +83,7 @@ class User(Base, TimestampMixin, SoftDeleteMixin):
     )
     is_active = Column(Boolean, default=True, nullable=False)
 
-    organization = relationship("Organization", back_populates="users")
+    organization = relationship("Organization", back_populates="users", foreign_keys=[organization_id])
     sent_invitations = relationship(
         "Invitation",
         back_populates="sender",
@@ -88,9 +96,15 @@ class Organization(Base, TimestampMixin, SoftDeleteMixin):
 
     id = Column(Integer, primary_key=True, index=True)
     organization_name = Column(String, unique=True, index=True, nullable=False)
+    industry = Column(String, nullable=True)
+    address = Column(Text, nullable=True)
+    timezone = Column(String, nullable=True)
+    status = Column(SQLEnum(OrganizationStatus), default=OrganizationStatus.PENDING, nullable=False, index=True)
+    owner_admin_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
-    users = relationship("User", back_populates="organization")
+    users = relationship("User", back_populates="organization", foreign_keys="User.organization_id")
     invitations = relationship("Invitation", back_populates="organization", cascade="all, delete-orphan")
+    owner = relationship("User", foreign_keys=[owner_admin_id])
 
     @property
     def name(self) -> str:
@@ -108,6 +122,7 @@ class Invitation(Base, TimestampMixin, SoftDeleteMixin):
     invited_by = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     is_used = Column(Boolean, default=False, nullable=False)
+    role = Column(SQLEnum(UserRole), default=UserRole.EMPLOYEE, nullable=False, index=True)
 
     organization = relationship("Organization", back_populates="invitations")
     sender = relationship("User", back_populates="sent_invitations", foreign_keys=[invited_by])
