@@ -5,7 +5,7 @@ from datetime import date
 
 from app.dependencies.deps import get_current_admin, get_current_user, get_db
 from app.middleware.rate_limit import limiter
-from app.models.models import User
+from app.models.models import User, UserRole
 from app.schemas.analytics_schemas import (
     BrowserActivityCreate,
     BrowserActivityBatchCreate,
@@ -736,20 +736,21 @@ def get_user_summary_for_admin(
             detail="Admin must belong to an organization."
         )
     
-    # Verify the employee belongs to the same organization
-    employee = db.query(User).filter(
+    # Verify the user belongs to the same organization (ADMIN or EMPLOYEE)
+    user = db.query(User).filter(
         User.id == user_id,
-        User.organization_id == current_admin.organization_id
+        User.organization_id == current_admin.organization_id,
+        User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE])
     ).first()
     
-    if not employee:
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Employee not found or does not belong to your organization."
+            detail="User not found or does not belong to your organization."
         )
     
     parsed_start, parsed_end = _parse_date_filter(start_date, end_date)
-    return new_get_user_summary(db, employee, parsed_start, parsed_end)
+    return new_get_user_summary(db, user, parsed_start, parsed_end)
 
 
 @router.get("/user/{user_id}/categories", response_model=CategoryBreakdown)
@@ -778,20 +779,21 @@ def get_user_categories_for_admin(
             detail="Admin must belong to an organization."
         )
     
-    # Verify the employee belongs to the same organization
-    employee = db.query(User).filter(
+    # Verify the user belongs to the same organization (ADMIN or EMPLOYEE)
+    user = db.query(User).filter(
         User.id == user_id,
-        User.organization_id == current_admin.organization_id
+        User.organization_id == current_admin.organization_id,
+        User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE])
     ).first()
     
-    if not employee:
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Employee not found or does not belong to your organization."
+            detail="User not found or does not belong to your organization."
         )
     
     parsed_start, parsed_end = _parse_date_filter(start_date, end_date)
-    return get_user_category_breakdown(db, employee, parsed_start, parsed_end)
+    return get_user_category_breakdown(db, user, parsed_start, parsed_end)
 
 
 @router.get("/user/{user_id}/domains", response_model=DomainBreakdown)
@@ -821,20 +823,21 @@ def get_user_domains_for_admin(
             detail="Admin must belong to an organization."
         )
     
-    # Verify the employee belongs to the same organization
-    employee = db.query(User).filter(
+    # Verify the user belongs to the same organization (ADMIN or EMPLOYEE)
+    user = db.query(User).filter(
         User.id == user_id,
-        User.organization_id == current_admin.organization_id
+        User.organization_id == current_admin.organization_id,
+        User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE])
     ).first()
     
-    if not employee:
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Employee not found or does not belong to your organization."
+            detail="User not found or does not belong to your organization."
         )
     
     parsed_start, parsed_end = _parse_date_filter(start_date, end_date)
-    return get_user_domain_breakdown(db, employee, parsed_start, parsed_end, limit)
+    return get_user_domain_breakdown(db, user, parsed_start, parsed_end, limit)
 
 
 @router.get("/user/{user_id}/timeline", response_model=Timeline)
@@ -864,18 +867,19 @@ def get_user_timeline_for_admin(
             detail="Admin must belong to an organization."
         )
     
-    # Verify the employee belongs to the same organization
-    employee = db.query(User).filter(
+    # Verify the user belongs to the same organization (ADMIN or EMPLOYEE)
+    user = db.query(User).filter(
         User.id == user_id,
-        User.organization_id == current_admin.organization_id
+        User.organization_id == current_admin.organization_id,
+        User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE])
     ).first()
     
-    if not employee:
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Employee not found or does not belong to your organization."
+            detail="User not found or does not belong to your organization."
         )
     
     parsed_start, parsed_end = _parse_date_filter(start_date, end_date)
-    return get_user_timeline(db, employee, parsed_start, parsed_end, limit)
+    return get_user_timeline(db, user, parsed_start, parsed_end, limit)
 

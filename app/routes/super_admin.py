@@ -4,13 +4,13 @@ Endpoints for platform-wide administration accessible only by SUPER_ADMIN role
 """
 from datetime import datetime, timezone
 from typing import Optional
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status, Query
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from app.dependencies.deps import get_db, get_current_super_admin
 from app.models.models import User, Organization, OrganizationStatus, UserRole, Invitation
-from app.schemas.schemas import OrganizationCreate, OrganizationResponse
+from app.schemas.schemas import OrganizationCreate, OrganizationResponse, OrganizationListResponse, AdminListResponse, AuditLogListResponse, AdminStatusUpdate
 
 router = APIRouter(prefix="/super-admin", tags=["Super Admin"])
 
@@ -60,27 +60,80 @@ def create_organization(
     return new_organization
 
 
-@router.get("/organizations", response_model=list[OrganizationResponse])
+@router.get("/organizations", response_model=OrganizationListResponse)
 def list_organizations(
-    skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
+    page: int = Query(1, ge=1, description="Page number (1-based)"),
+    limit: int = Query(10, ge=1, le=100, description="Items per page"),
     status_filter: Optional[OrganizationStatus] = Query(None),
+    search: Optional[str] = Query(None, description="Search by organization name"),
+    sort_by: Optional[str] = Query(None, description="Sort by: 'user_count_asc', 'user_count_desc'"),
     db: Session = Depends(get_db),
     current_super_admin: User = Depends(get_current_super_admin),
 ):
     """
-    List all organizations with optional status filter (Super Admin only).
+    List all organizations with optional status filter and search (Super Admin only).
     Includes admin and employee counts for each organization.
+    Uses 1-based pagination.
     """
     query = db.query(Organization)
     
     if status_filter:
         query = query.filter(Organization.status == status_filter)
     
-    organizations = query.order_by(Organization.created_at.desc()).offset(skip).limit(limit).all()
+    if search:
+        query = query.filter(Organization.organization_name.ilike(f"%{search}%"))
+    
+    # Get total count
+    total = query.count()
+    
+    # Calculate pagination
+    offset = (page - 1) * limit
+    total_pages = (total + limit - 1) // limit if total > 0 else 1
+    
+    # Apply sorting
+    if sort_by == 'user_count_desc':
+        # Sort by total users (admins + employees) descending
+        # Use a subquery to calculate user count for sorting
+        from sqlalchemy import case, literal_column
+        
+        user_count_subquery = db.query(
+            User.organization_id,
+            func.count(User.id).label('user_count')
+        ).filter(
+            User.is_deleted == False
+        ).group_by(User.organization_id).subquery()
+        
+        query = query.outerjoin(
+            user_count_subquery,
+            Organization.id == user_count_subquery.c.organization_id
+        ).order_by(
+            func.coalesce(user_count_subquery.c.user_count, 0).desc(),
+            Organization.created_at.desc()
+        )
+    elif sort_by == 'user_count_asc':
+        # Sort by total users (admins + employees) ascending
+        user_count_subquery = db.query(
+            User.organization_id,
+            func.count(User.id).label('user_count')
+        ).filter(
+            User.is_deleted == False
+        ).group_by(User.organization_id).subquery()
+        
+        query = query.outerjoin(
+            user_count_subquery,
+            Organization.id == user_count_subquery.c.organization_id
+        ).order_by(
+            func.coalesce(user_count_subquery.c.user_count, 0).asc(),
+            Organization.created_at.desc()
+        )
+    else:
+        # Default sort by created_at descending
+        query = query.order_by(Organization.created_at.desc())
+    
+    organizations = query.offset(offset).limit(limit).all()
     
     # Add admin and employee counts to each organization
-    result = []
+    items = []
     for org in organizations:
         admin_count = db.query(User).filter(
             User.organization_id == org.id,
@@ -108,9 +161,15 @@ def list_organizations(
             "updated_at": org.updated_at,
             "is_deleted": org.is_deleted
         }
-        result.append(org_dict)
+        items.append(org_dict)
     
-    return result
+    return OrganizationListResponse(
+        items=items,
+        total=total,
+        page=page,
+        limit=limit,
+        total_pages=total_pages
+    )
 
 
 @router.get("/organizations/{org_id}", response_model=OrganizationResponse)
@@ -121,6 +180,7 @@ def get_organization(
 ):
     """
     Get organization details by ID (Super Admin only).
+    Includes owner information if available.
     """
     organization = db.query(Organization).filter(Organization.id == org_id).first()
     if not organization:
@@ -128,7 +188,51 @@ def get_organization(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Organization not found"
         )
-    return organization
+    
+    # Fetch owner information if owner_admin_id is set
+    owner_admin_name = None
+    owner_admin_email = None
+    if organization.owner_admin_id:
+        owner = db.query(User).filter(
+            User.id == organization.owner_admin_id,
+            User.is_deleted == False
+        ).first()
+        if owner:
+            owner_admin_name = owner.full_name
+            owner_admin_email = owner.email
+    
+    # Calculate admin and employee counts
+    admin_count = db.query(User).filter(
+        User.organization_id == organization.id,
+        User.role == UserRole.ADMIN,
+        User.is_deleted == False
+    ).count()
+    
+    employee_count = db.query(User).filter(
+        User.organization_id == organization.id,
+        User.role == UserRole.EMPLOYEE,
+        User.is_deleted == False
+    ).count()
+    
+    # Build response with owner information and counts
+    org_dict = {
+        "id": organization.id,
+        "organization_name": organization.organization_name,
+        "industry": organization.industry,
+        "address": organization.address,
+        "timezone": organization.timezone,
+        "status": organization.status,
+        "owner_admin_id": organization.owner_admin_id,
+        "owner_admin_name": owner_admin_name,
+        "owner_admin_email": owner_admin_email,
+        "admin_count": admin_count,
+        "employee_count": employee_count,
+        "created_at": organization.created_at,
+        "updated_at": organization.updated_at,
+        "is_deleted": organization.is_deleted
+    }
+    
+    return org_dict
 
 
 @router.patch("/organizations/{org_id}/status")
@@ -205,11 +309,11 @@ def invite_organization_admin(
     }
 
 
-@router.get("/organizations/{org_id}/admins")
+@router.get("/organizations/{org_id}/admins", response_model=AdminListResponse)
 def list_organization_admins(
     org_id: int,
-    skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
+    page: int = Query(1, ge=1, description="Page number (1-based)"),
+    limit: int = Query(10, ge=1, le=100, description="Items per page"),
     db: Session = Depends(get_db),
     current_super_admin: User = Depends(get_current_super_admin),
 ):
@@ -217,6 +321,7 @@ def list_organization_admins(
     List all admins in a specific organization (Super Admin only).
     Returns only ADMIN users belonging to the organization.
     Excludes deleted users and never returns hashed_password.
+    Uses 1-based pagination.
     """
     from app.schemas.schemas import UserResponse
     
@@ -227,31 +332,48 @@ def list_organization_admins(
             detail="Organization not found"
         )
     
-    admins = db.query(User).filter(
+    # Build query
+    query = db.query(User).filter(
         User.organization_id == org_id,
         User.role == UserRole.ADMIN,
         User.is_deleted == False
-    ).offset(skip).limit(limit).all()
+    )
+    
+    # Get total count
+    total = query.count()
+    
+    # Calculate pagination
+    offset = (page - 1) * limit
+    total_pages = (total + limit - 1) // limit if total > 0 else 1
+    
+    admins = query.offset(offset).limit(limit).all()
     
     # Use UserResponse schema to exclude hashed_password
-    return {
-        "organization_id": org_id,
-        "total": len(admins),
-        "admins": [UserResponse.model_validate(admin) for admin in admins]
-    }
+    items = [UserResponse.model_validate(admin) for admin in admins]
+    
+    return AdminListResponse(
+        items=items,
+        total=total,
+        page=page,
+        limit=limit,
+        total_pages=total_pages
+    )
 
 
-@router.get("/organizations/{org_id}/employees")
+@router.get("/organizations/{org_id}/employees", response_model=AdminListResponse)
 def list_organization_employees(
     org_id: int,
-    skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
+    page: int = Query(1, ge=1, description="Page number (1-based)"),
+    limit: int = Query(10, ge=1, le=100, description="Items per page"),
     db: Session = Depends(get_db),
     current_super_admin: User = Depends(get_current_super_admin),
 ):
     """
     List all employees in an organization (Super Admin only).
+    Uses 1-based pagination.
     """
+    from app.schemas.schemas import UserResponse
+    
     organization = db.query(Organization).filter(Organization.id == org_id).first()
     if not organization:
         raise HTTPException(
@@ -259,24 +381,40 @@ def list_organization_employees(
             detail="Organization not found"
         )
     
-    employees = db.query(User).filter(
+    # Build query
+    query = db.query(User).filter(
         User.organization_id == org_id,
+        User.role == UserRole.EMPLOYEE,
         User.is_deleted == False
-    ).offset(skip).limit(limit).all()
+    )
     
-    return {
-        "organization_id": org_id,
-        "total": len(employees),
-        "employees": employees
-    }
+    # Get total count
+    total = query.count()
+    
+    # Calculate pagination
+    offset = (page - 1) * limit
+    total_pages = (total + limit - 1) // limit if total > 0 else 1
+    
+    employees = query.offset(offset).limit(limit).all()
+    
+    # Use UserResponse schema to exclude hashed_password
+    items = [UserResponse.model_validate(emp) for emp in employees]
+    
+    return AdminListResponse(
+        items=items,
+        total=total,
+        page=page,
+        limit=limit,
+        total_pages=total_pages
+    )
 
 
 # ==================== Admin Management ====================
 
-@router.get("/admins")
+@router.get("/admins", response_model=AdminListResponse)
 def list_all_admins(
-    skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
+    page: int = Query(1, ge=1, description="Page number (1-based)"),
+    limit: int = Query(9, ge=1, le=100, description="Items per page (9 for org selector)"),
     org_id: Optional[int] = Query(None),
     db: Session = Depends(get_db),
     current_super_admin: User = Depends(get_current_super_admin),
@@ -284,6 +422,7 @@ def list_all_admins(
     """
     List all organization admins across all organizations (Super Admin only).
     Returns admin data without password hashes.
+    Uses 1-based pagination with 9 per page for organization selector.
     """
     from app.schemas.schemas import UserResponse
     
@@ -292,19 +431,31 @@ def list_all_admins(
     if org_id:
         query = query.filter(User.organization_id == org_id)
     
-    admins = query.offset(skip).limit(limit).all()
+    # Get total count
+    total = query.count()
+    
+    # Calculate pagination
+    offset = (page - 1) * limit
+    total_pages = (total + limit - 1) // limit if total > 0 else 1
+    
+    admins = query.offset(offset).limit(limit).all()
     
     # Use UserResponse schema to exclude hashed_password
-    return {
-        "total": len(admins),
-        "admins": [UserResponse.model_validate(admin) for admin in admins]
-    }
+    items = [UserResponse.model_validate(admin) for admin in admins]
+    
+    return AdminListResponse(
+        items=items,
+        total=total,
+        page=page,
+        limit=limit,
+        total_pages=total_pages
+    )
 
 
 @router.put("/admins/{admin_id}/status")
 def update_admin_status(
     admin_id: int,
-    is_active: bool,
+    status_update: AdminStatusUpdate = Body(...),
     db: Session = Depends(get_db),
     current_super_admin: User = Depends(get_current_super_admin),
 ):
@@ -318,25 +469,25 @@ def update_admin_status(
             detail="Admin not found"
         )
     
-    admin.is_active = is_active
+    admin.is_active = status_update.is_active
     db.commit()
     
-    action = "ADMIN_ACTIVATED" if is_active else "ADMIN_DEACTIVATED"
+    action = "ADMIN_ACTIVATED" if status_update.is_active else "ADMIN_DEACTIVATED"
     _log_audit(
         db=db,
         user_id=current_super_admin.id,
         organization_id=admin.organization_id,
         action=action,
-        metadata=f"Admin {admin.email} status changed to {is_active}"
+        metadata=f"Admin {admin.email} status changed to {status_update.is_active}"
     )
     
-    return {"message": f"Admin {'activated' if is_active else 'deactivated'} successfully"}
+    return {"message": f"Admin {'activated' if status_update.is_active else 'deactivated'} successfully"}
 
 
 @router.post("/admins/{admin_id}/reset-password")
 def reset_admin_password(
     admin_id: int,
-    new_password: str = Query(..., min_length=8),
+    request_data: dict = Body(...),
     db: Session = Depends(get_db),
     current_super_admin: User = Depends(get_current_super_admin),
 ):
@@ -345,6 +496,13 @@ def reset_admin_password(
     Only resets ADMIN role users, not SUPER_ADMIN or EMPLOYEE.
     """
     from app.core.security import get_password_hash
+    
+    new_password = request_data.get("new_password")
+    if not new_password or len(new_password) < 8:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password must be at least 8 characters long"
+        )
     
     # Verify target is an ADMIN (not SUPER_ADMIN or EMPLOYEE)
     admin = db.query(User).filter(User.id == admin_id, User.role == UserRole.ADMIN).first()
@@ -622,42 +780,87 @@ def get_platform_analytics(
     }
 
 
-@router.get("/analytics/top-organizations")
+@router.get("/analytics/top-organizations", response_model=OrganizationListResponse)
 def get_top_organizations(
-    limit: int = Query(10, ge=1, le=50),
+    page: int = Query(1, ge=1, description="Page number (1-based)"),
+    limit: int = Query(10, ge=1, le=100, description="Items per page"),
     db: Session = Depends(get_db),
     current_super_admin: User = Depends(get_current_super_admin),
 ):
     """
-    Get top organizations by employee count or activity (Super Admin only).
+    Get top organizations by productivity score (Super Admin only).
+    Uses 1-based pagination with 10 items per page.
     """
-    organizations = db.query(Organization).filter(Organization.is_deleted == False).order_by(
-        Organization.created_at.desc()
-    ).limit(limit).all()
+    from app.analytics.services.analytics_service import get_productivity_breakdown_query
+    from app.models.analytics import ProductivityClassification
+    from app.analytics.utils.focus_score import calculate_focus_score
+    
+    # Get all active organizations
+    organizations = db.query(Organization).filter(Organization.is_deleted == False).all()
+    
+    # Get total count
+    total = len(organizations)
+    
+    # Calculate pagination
+    offset = (page - 1) * limit
+    total_pages = (total + limit - 1) // limit if total > 0 else 1
     
     org_stats = []
     for org in organizations:
+        # Get productivity breakdown for this organization
+        productivity_data = get_productivity_breakdown_query(
+            db, org.id, None, None, None
+        )
+        
+        productive_time = 0
+        neutral_time = 0
+        non_productive_time = 0
+        
+        for classification, duration in productivity_data:
+            if classification == ProductivityClassification.PRODUCTIVE:
+                productive_time = duration or 0
+            elif classification == ProductivityClassification.NEUTRAL:
+                neutral_time = duration or 0
+            elif classification == ProductivityClassification.NON_PRODUCTIVE:
+                non_productive_time = duration or 0
+        
+        # Calculate focus score using existing formula
+        total_active_time = productive_time + neutral_time + non_productive_time
+        productivity_score = calculate_focus_score(productive_time, total_active_time)
+        
+        # Get employee count
         employee_count = db.query(User).filter(
             User.organization_id == org.id,
+            User.role == UserRole.EMPLOYEE,
             User.is_deleted == False
         ).count()
         
         org_stats.append({
             "id": org.id,
-            "name": org.organization_name,
-            "industry": org.industry,
-            "status": org.status,
-            "employee_count": employee_count,
-            "created_at": org.created_at
+            "organization_name": org.organization_name,
+            "productivity_score": productivity_score,
+            "employee_count": employee_count
         })
     
-    return {"organizations": org_stats}
+    # Sort by productivity score descending
+    org_stats.sort(key=lambda x: x["productivity_score"], reverse=True)
+    
+    # Apply pagination to sorted results
+    paginated_items = org_stats[offset:offset + limit]
+    
+    return OrganizationListResponse(
+        items=paginated_items,
+        total=total,
+        page=page,
+        limit=limit,
+        total_pages=total_pages
+    )
 
 
-@router.get("/audit-logs")
+@router.get("/audit-logs", response_model=AuditLogListResponse)
 def get_audit_logs(
-    skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=500),
+    page: int = Query(1, ge=1, description="Page number (1-based)"),
+    limit: int = Query(20, ge=1, le=100, description="Items per page"),
     org_id: Optional[int] = Query(None),
     action_filter: Optional[str] = Query(None),
     db: Session = Depends(get_db),
@@ -665,10 +868,17 @@ def get_audit_logs(
 ):
     """
     Get audit logs with optional filters (Super Admin only).
+    Uses 1-based pagination with 20 items per page.
     """
     from app.models.models import AuditLog
     
-    query = db.query(AuditLog)
+    # Use joinedload to avoid N+1 queries
+    from sqlalchemy.orm import joinedload
+    
+    query = db.query(AuditLog).options(
+        joinedload(AuditLog.user),
+        joinedload(AuditLog.organization)
+    )
     
     if org_id:
         query = query.filter(AuditLog.organization_id == org_id)
@@ -676,12 +886,36 @@ def get_audit_logs(
     if action_filter:
         query = query.filter(AuditLog.action == action_filter)
     
-    logs = query.order_by(AuditLog.created_at.desc()).offset(skip).limit(limit).all()
+    # Get total count
+    total = query.count()
     
-    return {
-        "total": len(logs),
-        "logs": logs
-    }
+    # Calculate pagination
+    offset = (page - 1) * limit
+    total_pages = (total + limit - 1) // limit if total > 0 else 1
+    
+    logs = query.order_by(AuditLog.created_at.desc()).offset(offset).limit(limit).all()
+    
+    # Convert to dict items with names
+    items = []
+    for log in logs:
+        items.append({
+            "id": log.id,
+            "user_id": log.user_id,
+            "user_name": log.user.full_name if log.user else None,
+            "organization_id": log.organization_id,
+            "organization_name": log.organization.organization_name if log.organization else None,
+            "action": log.action,
+            "audit_metadata": log.audit_metadata,
+            "created_at": log.created_at
+        })
+    
+    return AuditLogListResponse(
+        items=items,
+        total=total,
+        page=page,
+        limit=limit,
+        total_pages=total_pages
+    )
 
 
 def _log_audit(db: Session, user_id: int, organization_id: Optional[int], action: str, metadata: str):

@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, BarChart3 as BarChartIcon, Building, User, Settings, LogOut, Loader2, FileText, Bot, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, BarChart3 as BarChartIcon, Building, User, Settings, LogOut, Loader2, FileText, Bot, TrendingUp, Shield, Users, Building2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 const navItems = [
@@ -20,6 +20,15 @@ const adminNavItems = [
   { label: 'Organization Dashboard', path: '/organization-dashboard', icon: TrendingUp },
   { label: 'Organization', path: '/organization', icon: Building },
   { label: 'Organization Reports', path: '/organization-reports', icon: FileText },
+];
+
+const superAdminNavItems = [
+  { label: 'Super Admin Dashboard', path: '/super-admin/dashboard', icon: Shield },
+  { label: 'Organizations', path: '/super-admin/organizations', icon: Building2 },
+  { label: 'Organization Requests', path: '/super-admin/organization-requests', icon: FileText },
+  { label: 'Admin Management', path: '/super-admin/admins', icon: Users },
+  { label: 'Platform Analytics', path: '/super-admin/analytics', icon: BarChartIcon },
+  { label: 'Audit Logs', path: '/super-admin/audit-logs', icon: FileText },
 ];
 
 export const Sidebar: React.FC = () => {
@@ -42,7 +51,7 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 bg-gray-900 text-white min-h-screen flex flex-col">
+    <aside className="w-64 bg-gray-900 text-white fixed top-0 left-0 bottom-0 flex flex-col">
       {/* Logo/Brand */}
       <div className="p-6 border-b border-gray-800">
         <h1 className="text-xl font-bold">FocusGuard</h1>
@@ -50,34 +59,14 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-4">
+      <nav className="flex-1 p-4 overflow-y-auto min-h-0">
         <ul className="space-y-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <li key={item.path}>
-                <NavLink
-                  to={item.path}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                      isActive
-                        ? 'bg-blue-600 text-white'
-                        : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                    }`
-                  }
-                >
-                  <Icon size={20} />
-                  <span>{item.label}</span>
-                </NavLink>
-              </li>
-            );
-          })}
-          {user?.role === 'ADMIN' && (
+          {user?.role === 'SUPER_ADMIN' ? (
             <>
               <li className="pt-4 pb-2">
-                <span className="text-xs text-gray-500 uppercase tracking-wider px-4">Admin</span>
+                <span className="text-xs text-gray-500 uppercase tracking-wider px-4">Super Admin</span>
               </li>
-              {adminNavItems.map((item) => {
+              {superAdminNavItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <li key={item.path}>
@@ -97,6 +86,56 @@ export const Sidebar: React.FC = () => {
                   </li>
                 );
               })}
+            </>
+          ) : (
+            <>
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.path}>
+                    <NavLink
+                      to={item.path}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                          isActive
+                            ? 'bg-blue-600 text-white'
+                            : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                        }`
+                      }
+                    >
+                      <Icon size={20} />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  </li>
+                );
+              })}
+              {user?.role === 'ADMIN' && (
+                <>
+                  <li className="pt-4 pb-2">
+                    <span className="text-xs text-gray-500 uppercase tracking-wider px-4">Admin</span>
+                  </li>
+                  {adminNavItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.path}>
+                        <NavLink
+                          to={item.path}
+                          className={({ isActive }) =>
+                            `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                              isActive
+                                ? 'bg-blue-600 text-white'
+                                : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                            }`
+                          }
+                        >
+                          <Icon size={20} />
+                          <span>{item.label}</span>
+                        </NavLink>
+                      </li>
+                    );
+                  })}
+                </>
+              )}
             </>
           )}
         </ul>

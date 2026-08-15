@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     # Application Base URL (used for invitation email links)
     BASE_URL: str = "http://localhost:8000"
 
+    # Frontend URL (used for invitation email setup links)
+    FRONTEND_URL: str = "http://localhost:5173"
+
     # OpenAI Configuration
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4o-mini"

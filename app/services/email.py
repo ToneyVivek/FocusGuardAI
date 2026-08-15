@@ -12,7 +12,7 @@ def send_invitation_email(to_email: str, org_name: str, token: str) -> None:
     Sends an onboarding invitation email containing a secure link.
     If SMTP credentials are not configured, it logs and prints details for local development.
     """
-    invite_link = f"{settings.BASE_URL}/api/v1/auth/complete-setup?token={token}"
+    invite_link = f"{settings.FRONTEND_URL}/setup?token={token}"
     subject = f"Invitation to join {org_name} on FocusGuard AI"
     
     html_content = f"""

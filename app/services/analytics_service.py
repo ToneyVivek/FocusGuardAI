@@ -534,24 +534,10 @@ def get_user_analytics_summary(
     
     cat_query = cat_query.group_by(BrowserActivity.website_category).all()
 
-    CATEGORY_DISPLAY_NAMES = {
-        WebsiteCategory.DEVELOPMENT: "Development",
-        WebsiteCategory.AI_TOOL: "AI Tool",
-        WebsiteCategory.COMMUNICATION: "Communication",
-        WebsiteCategory.ENTERTAINMENT: "Entertainment",
-        WebsiteCategory.SOCIAL_MEDIA: "Social Media",
-        WebsiteCategory.PRODUCTIVITY: "Productivity",
-        WebsiteCategory.OTHER: "Other",
-        WebsiteCategory.EDUCATION: "Education",
-        WebsiteCategory.NEWS: "News",
-        WebsiteCategory.SEARCH_ENGINE: "Search Engine",
-        WebsiteCategory.SHOPPING: "Shopping",
-    }
-
     category_summary = []
     for category, duration in cat_query:
         if duration and duration > 0:
-            display_name = CATEGORY_DISPLAY_NAMES.get(category, str(category).replace("_", " ").title())
+            display_name = _get_category_display_name(category)
             category_summary.append({
                 "category": display_name,
                 "time_spent": format_seconds_to_hhmmss(duration),
@@ -675,6 +661,19 @@ def get_user_unified_timeline(
     timeline_items = []
     
     for activity in browser_activities:
+        # Dynamically reclassify using canonical classification service
+        # This ensures consistent classification even for old records with stale values
+        if activity.website_domain:
+            current_category, current_productivity = classification_service.classify_website(
+                activity.website_domain
+            )
+            logger.info(f"Unified timeline reclassification: {activity.website_domain} -> category={current_category}, productivity={current_productivity}")
+        else:
+            # Fallback to stored values if domain is missing
+            current_category = activity.website_category
+            current_productivity = activity.productivity_classification
+            logger.info(f"Unified timeline fallback (no domain): category={current_category}, productivity={current_productivity}")
+        
         timeline_items.append(UnifiedTimelineItem(
             type="activity",
             id=activity.id,
@@ -689,8 +688,8 @@ def get_user_unified_timeline(
             website_url=activity.website_url,
             website_domain=activity.website_domain,
             page_title=activity.page_title,
-            website_category=activity.website_category,
-            productivity_classification=activity.productivity_classification,
+            website_category=current_category,
+            productivity_classification=current_productivity,
             username=activity.username,
         ))
     
@@ -773,6 +772,19 @@ def get_organization_unified_timeline(
     timeline_items = []
     
     for activity, user_obj in browser_activities:
+        # Dynamically reclassify using canonical classification service
+        # This ensures consistent classification even for old records with stale values
+        if activity.website_domain:
+            current_category, current_productivity = classification_service.classify_website(
+                activity.website_domain
+            )
+            logger.info(f"Org unified timeline reclassification: {activity.website_domain} -> category={current_category}, productivity={current_productivity}")
+        else:
+            # Fallback to stored values if domain is missing
+            current_category = activity.website_category
+            current_productivity = activity.productivity_classification
+            logger.info(f"Org unified timeline fallback (no domain): category={current_category}, productivity={current_productivity}")
+        
         timeline_items.append(UnifiedTimelineItem(
             type="activity",
             id=activity.id,
@@ -787,9 +799,9 @@ def get_organization_unified_timeline(
             website_url=activity.website_url,
             website_domain=activity.website_domain,
             page_title=activity.page_title,
-            website_category=activity.website_category,
-            productivity_classification=activity.productivity_classification,
-            username=activity.username,
+            website_category=current_category,
+            productivity_classification=current_productivity,
+            username=user_obj.full_name,
             employee_name=user_obj.full_name if user_obj else None,
             employee_email=user_obj.email if user_obj else None,
         ))

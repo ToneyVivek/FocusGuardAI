@@ -9,7 +9,14 @@ import logging
 logger = logging.getLogger(__name__)
 
 # Initialize rate limiter with in-memory storage
-limiter = Limiter(key_func=get_remote_address)
+# Exempt OPTIONS requests (CORS preflight) from rate limiting
+def get_remote_address_exempt_options(request: Request):
+    """Get remote address, but exempt OPTIONS requests from rate limiting."""
+    if request.method == "OPTIONS":
+        return None  # This will exempt the request from rate limiting
+    return get_remote_address(request)
+
+limiter = Limiter(key_func=get_remote_address_exempt_options)
 
 
 def custom_rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:

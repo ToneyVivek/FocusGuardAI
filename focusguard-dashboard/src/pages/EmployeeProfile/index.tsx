@@ -103,9 +103,9 @@ export const EmployeeProfilePage: React.FC = () => {
     try {
       setLoading(true);
       
-      // Fetch employee profile
-      const employeeResponse = await axios.get(`/admin/employee/${employeeId}`);
-      setEmployee(employeeResponse.data);
+      // Fetch user profile (supports both ADMIN and EMPLOYEE)
+      const userResponse = await axios.get(`/admin/organization-members/${employeeId}`);
+      setEmployee(userResponse.data);
 
       // Get date range
       const { start, end } = getDateRange();
@@ -153,7 +153,7 @@ export const EmployeeProfilePage: React.FC = () => {
   if (!employee) {
     return (
       <div className="flex items-center justify-center h-64">
-        <p className="text-gray-600">Employee not found.</p>
+        <p className="text-gray-600">User not found.</p>
       </div>
     );
   }
@@ -266,7 +266,7 @@ export const EmployeeProfilePage: React.FC = () => {
           <ArrowLeft size={20} className="text-white" />
         </button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-white">Employee Profile</h1>
+          <h1 className="text-2xl font-bold text-white">User Profile</h1>
           <p className="text-gray-400">360° view of {employee.full_name}</p>
         </div>
         <button
@@ -285,7 +285,16 @@ export const EmployeeProfilePage: React.FC = () => {
             <UserIcon size={40} className="text-gray-400" />
           </div>
           <div className="flex-1">
-            <h2 className="text-2xl font-bold text-white mb-2">{employee.full_name}</h2>
+            <div className="flex items-center gap-3 mb-2">
+              <h2 className="text-2xl font-bold text-white">{employee.full_name}</h2>
+              <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                employee.role === 'ADMIN'
+                  ? 'bg-purple-900 text-purple-300'
+                  : 'bg-blue-900 text-blue-300'
+              }`}>
+                {employee.role}
+              </span>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="flex items-center gap-2">
                 <Mail size={16} className="text-gray-400" />
@@ -649,25 +658,6 @@ export const EmployeeProfilePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Section 5: AI Summary */}
-      <div className="bg-gradient-to-r from-purple-900 to-blue-900 rounded-lg p-6 border border-purple-700 mb-6">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <Activity className="text-purple-300" size={24} />
-            <div>
-              <h3 className="text-lg font-semibold text-white">AI Summary</h3>
-              <p className="text-sm text-purple-200">AI-powered insights for the selected period</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-gray-900/50 rounded-lg p-4">
-          <p className="text-gray-300 text-sm">
-            AI summary generation will be available after Organization AI is implemented.
-            This section will provide concise insights about the employee's productivity,
-            patterns, and recommendations for the selected date range.
-          </p>
-        </div>
-      </div>
 
       {/* Section 6: Recent Activity */}
       <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
@@ -681,11 +671,13 @@ export const EmployeeProfilePage: React.FC = () => {
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-white font-medium text-sm">{item.website_domain || 'Idle Session'}</span>
                       <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                        item.type === 'activity'
+                        item.productivity === 'PRODUCTIVE'
                           ? 'bg-green-900 text-green-300'
+                          : item.productivity === 'NEUTRAL'
+                          ? 'bg-gray-700 text-gray-300'
                           : 'bg-orange-900 text-orange-300'
                       }`}>
-                        {item.type === 'activity' ? 'Productive' : 'Non-Productive'}
+                        {item.productivity === 'PRODUCTIVE' ? 'Productive' : item.productivity === 'NEUTRAL' ? 'Neutral' : 'Non-Productive'}
                       </span>
                     </div>
                     <p className="text-xs text-gray-400">{item.category || 'Uncategorized'}</p>

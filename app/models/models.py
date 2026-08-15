@@ -21,6 +21,12 @@ class OrganizationStatus(str, enum.Enum):
     ARCHIVED = "ARCHIVED"
 
 
+class OrganizationRequestStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+
 class WebsiteCategory(str, enum.Enum):
     """Centralized website categorization system."""
     DEVELOPMENT = "DEVELOPMENT"
@@ -126,6 +132,24 @@ class Invitation(Base, TimestampMixin, SoftDeleteMixin):
 
     organization = relationship("Organization", back_populates="invitations")
     sender = relationship("User", back_populates="sent_invitations", foreign_keys=[invited_by])
+
+
+class OrganizationRequest(Base, TimestampMixin):
+    __tablename__ = "organization_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    organization_name = Column(String, nullable=False, index=True)
+    industry = Column(String, nullable=True)
+    address = Column(Text, nullable=True)
+    timezone = Column(String, nullable=True)
+    requester_full_name = Column(String, nullable=False)
+    requester_email = Column(String, nullable=False, index=True)
+    status = Column(SQLEnum(OrganizationRequestStatus), default=OrganizationRequestStatus.PENDING, nullable=False, index=True)
+    rejection_reason = Column(Text, nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+
+    reviewer = relationship("User", foreign_keys=[reviewed_by])
 
 
 class AuditLog(Base, TimestampMixin):

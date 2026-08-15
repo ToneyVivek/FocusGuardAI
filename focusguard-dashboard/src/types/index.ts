@@ -7,15 +7,22 @@ export interface User {
   id: number;
   email: string;
   full_name: string;
-  role: 'ADMIN' | 'EMPLOYEE';
+  role: 'SUPER_ADMIN' | 'ADMIN' | 'EMPLOYEE';
   organization_id: number | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  productivity_score?: number | null;
 }
 
 export interface UserProfile extends User {
   organization?: Organization;
+}
+
+export interface OrganizationMemberWithStats extends User {
+  focus_score?: number | null;
+  productivity_score?: number | null;
+  total_reports?: number;
 }
 
 // Organization types
@@ -134,11 +141,20 @@ export interface NavItem {
 }
 
 // Employee management types
-export interface EmployeeListResponse {
-  employees: User[];
+export interface PaginatedResponse<T> {
+  items: T[];
   total: number;
+  page: number;
   limit: number;
-  offset: number;
+  total_pages: number;
+}
+
+export interface EmployeeListResponse extends PaginatedResponse<User> {
+  // Inherits from PaginatedResponse
+}
+
+export interface OrganizationMembersListResponse extends PaginatedResponse<OrganizationMemberWithStats> {
+  // Inherits from PaginatedResponse
 }
 
 export interface Invitation {
@@ -211,4 +227,96 @@ export interface TimelineItem {
   user_name?: string;
   employee_name?: string;
   employee_email?: string;
+}
+
+// Super Admin types
+export type OrganizationStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED';
+
+export type OrganizationRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface SuperAdminOrganization {
+  id: number;
+  organization_name: string;
+  industry: string | null;
+  address: string | null;
+  timezone: string | null;
+  status: OrganizationStatus;
+  owner_admin_id: number | null;
+  owner_admin_name: string | null;
+  owner_admin_email: string | null;
+  admin_count: number;
+  employee_count: number;
+  created_at: string;
+  updated_at: string;
+  is_deleted: boolean;
+}
+
+export interface SuperAdminOrganizationsResponse extends PaginatedResponse<SuperAdminOrganization> {
+  // Inherits from PaginatedResponse
+}
+
+export interface TopOrganization {
+  id: number;
+  organization_name: string;
+  productivity_score: number;
+  employee_count: number;
+}
+
+export interface TopOrganizationResponse extends PaginatedResponse<TopOrganization> {
+  // Inherits from PaginatedResponse
+}
+
+export interface SuperAdminAnalytics {
+  organizations: number;
+  pending_requests: number;
+  admins: number;
+  employees: number;
+}
+
+export interface OrganizationRequest {
+  id: number;
+  organization_name: string;
+  industry: string | null;
+  address: string | null;
+  timezone: string | null;
+  requester_full_name: string;
+  requester_email: string;
+  status: OrganizationRequestStatus;
+  rejection_reason: string | null;
+  reviewed_by: number | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrganizationRequestResponse extends PaginatedResponse<OrganizationRequest> {
+  // Inherits from PaginatedResponse
+}
+
+export interface AuditLog {
+  id: number;
+  user_id: number | null;
+  user_name: string | null;
+  organization_id: number | null;
+  organization_name: string | null;
+  action: string;
+  audit_metadata: string;
+  created_at: string;
+}
+
+export interface AuditLogResponse extends PaginatedResponse<AuditLog> {
+  // Inherits from PaginatedResponse
+}
+
+export interface CreateOrganizationRequest {
+  organization_name: string;
+  industry?: string;
+  address?: string;
+  timezone?: string;
+}
+
+export interface InviteAdminResponse {
+  message: string;
+  invitation_token: string;
+  expires_at: string;
 }

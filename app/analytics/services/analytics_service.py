@@ -9,7 +9,8 @@ from typing import Optional, List
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models.models import ProductivityClassification, WebsiteCategory, User
+from app.models.models import ProductivityClassification, WebsiteCategory, User, UserRole
+from app.services.classification_service import classification_service
 from app.analytics.queries.analytics_queries import (
     get_summary_metrics_query,
     get_productivity_breakdown_query,
@@ -353,19 +354,31 @@ def get_user_timeline(
         db, user.organization_id, user.id, start_date, end_date, limit
     )
     
-    items = [
-        TimelineItem(
-            session_id=activity.id,
-            start_time=activity.session_start_time,
-            end_time=activity.session_end_time,
-            duration_seconds=activity.duration_seconds,
-            website_url=activity.website_url,
-            website_domain=activity.website_domain,
-            category=_get_category_display_name(activity.website_category),
-            productivity=str(activity.productivity_classification)
+    items = []
+    for activity in timeline_data:
+        # Dynamically reclassify using canonical classification service
+        # This ensures consistent classification even for old records with stale values
+        if activity.website_domain:
+            current_category, current_productivity = classification_service.classify_website(
+                activity.website_domain
+            )
+        else:
+            # Fallback to stored values if domain is missing
+            current_category = activity.website_category
+            current_productivity = activity.productivity_classification
+        
+        items.append(
+            TimelineItem(
+                session_id=activity.id,
+                start_time=activity.session_start_time,
+                end_time=activity.session_end_time,
+                duration_seconds=activity.duration_seconds,
+                website_url=activity.website_url,
+                website_domain=activity.website_domain,
+                category=_get_category_display_name(current_category),
+                productivity=current_productivity.value if current_productivity else None
+            )
         )
-        for activity in timeline_data
-    ]
     
     return Timeline(items=items)
 
@@ -492,6 +505,7 @@ def get_org_summary(
     # Get employee count
     employee_count = db.query(User).filter(
         User.organization_id == user.organization_id,
+        User.role == UserRole.EMPLOYEE,
         User.is_active == True
     ).count()
     

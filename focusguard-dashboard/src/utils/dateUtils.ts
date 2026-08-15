@@ -86,7 +86,6 @@ export function getCurrentMonthRange(): { start_date: string; end_date: string }
  */
 export function getLastMonthRange(): { start_date: string; end_date: string } {
   const today = new Date();
-  const startOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   const startOfLastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
   const endOfLastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
   
@@ -189,7 +188,7 @@ export function getReportDateRange(
  * Calculate previous period dates for comparison
  */
 export function getPreviousPeriodDates(
-  type: 'week' | 'month',
+  _type: 'week' | 'month',
   start: string,
   end: string
 ): { start_date: string; end_date: string } {

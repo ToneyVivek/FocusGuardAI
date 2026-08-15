@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requiereRoles?: ('ADMIN' | 'EMPLOYEE')[];
+  requiereRoles?: ('SUPER_ADMIN' | 'ADMIN' | 'EMPLOYEE')[];
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ 
@@ -37,8 +37,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // Check role-based access if roles are specified
   if (requiereRoles && user && !requiereRoles.includes(user.role)) {
-    // User doesn't have required role, redirect to dashboard
-    return <Navigate to="/dashboard" replace />;
+    // User doesn't have required role, redirect to appropriate dashboard based on role
+    if (user.role === 'SUPER_ADMIN') {
+      return <Navigate to="/super-admin/dashboard" replace />;
+    } else if (user.role === 'ADMIN') {
+      return <Navigate to="/organization-dashboard" replace />;
+    } else {
+      return <Navigate to="/dashboard" replace />;
+    }
   }
 
   return <>{children}</>;

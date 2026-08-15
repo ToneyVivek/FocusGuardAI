@@ -100,7 +100,7 @@ export const OrganizationDashboardPage: React.FC = () => {
   }
 
   const totalEmployees = employees?.total || 0;
-  const activeEmployees = employees?.employees.filter(e => e.is_active).length || 0;
+  const activeEmployees = employees?.items.filter(e => e.is_active).length || 0;
   const pendingInvitations = invitations?.total || 0;
   const orgFocusScore = summary ? 
     (summary.metrics.productive_time / (summary.metrics.productive_time + summary.metrics.neutral_time + summary.metrics.non_productive_time || 1)) * 100 : 0;
@@ -235,8 +235,8 @@ export const OrganizationDashboardPage: React.FC = () => {
           </div>
           {recentActivity.length > 0 ? (
             <div className="space-y-2 max-h-80 overflow-y-auto pr-2 custom-scrollbar">
-              {recentActivity.slice(0, 10).map((activity) => (
-                <div key={activity.session_id} className="flex items-center gap-3 p-3 bg-gray-750 rounded-lg hover:bg-gray-700 transition-colors">
+              {recentActivity.slice(0, 10).map((activity, index) => (
+                <div key={`${activity.session_id || index}-${index}`} className="flex items-center gap-3 p-3 bg-gray-750 rounded-lg hover:bg-gray-700 transition-colors">
                   <div className={`w-2 h-2 rounded-full flex-shrink-0 ${
                     activity.type === 'activity' ? 'bg-blue-400' : 'bg-orange-400'
                   }`} />

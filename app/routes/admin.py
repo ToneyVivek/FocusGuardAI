@@ -3,20 +3,24 @@ from datetime import date
 from fastapi import APIRouter, BackgroundTasks, Depends, status, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 
 from app.dependencies.deps import get_current_admin_with_org, get_db
-from app.models.models import User, Invitation, AIReportCache
+from app.models.models import User, Invitation, AIReportCache, UserRole
 from app.schemas.schemas import (
     InvitationCreate, 
     InvitationResponse, 
     UserResponse,
     EmployeeListResponse,
     EmployeeStatusUpdate,
-    InvitationListResponse
+    InvitationListResponse,
+    OrganizationMemberWithStats,
+    OrganizationMembersListResponse
 )
 from app.services.invitation import create_user_invitation
 from app.services.employee import (
     get_organization_employees,
+    get_organization_members,
     get_employee_details,
     toggle_employee_status,
     remove_employee,
@@ -52,15 +56,22 @@ def invite_user(
 def list_employees(
     search: Optional[str] = Query(None, description="Search by name or email"),
     status_filter: Optional[str] = Query(None, description="Filter by status: active or inactive"),
-    limit: int = Query(100, ge=1, le=100, description="Maximum number of results"),
-    offset: int = Query(0, ge=0, description="Offset for pagination"),
+    page: int = Query(1, ge=1, description="Page number (1-based)"),
+    limit: int = Query(10, ge=1, le=100, description="Items per page"),
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_current_admin_with_org),
 ):
     """
     List all employees in the organization with optional search and filtering.
     Only accessible by ADMIN users who belong to an organization.
+    Uses 1-based pagination with 10 items per page.
     """
+    from datetime import date, timedelta
+    from app.analytics.services.analytics_service import get_user_summary
+    
+    # Calculate offset from page
+    offset = (page - 1) * limit
+    
     employees = get_organization_employees(
         db=db,
         organization_id=current_admin.organization_id,
@@ -70,12 +81,43 @@ def list_employees(
         offset=offset,
     )
     
+    # Get productivity score for each employee (last 30 days)
+    end_date = date.today()
+    start_date = end_date - timedelta(days=30)
+    
+    employees_with_scores = []
+    for employee in employees:
+        try:
+            # Get user summary for productivity score
+            summary = get_user_summary(db, employee, start_date, end_date)
+            productive_time = summary.productivity.productive.duration_seconds
+            total_active_time = summary.focus_score.total_active_time if summary.focus_score else 0
+            productivity_score = (productive_time / total_active_time * 100) if total_active_time > 0 else None
+        except Exception:
+            # If no activity data, set productivity_score to None
+            productivity_score = None
+        
+        # Create a dict with employee data plus productivity_score
+        employee_dict = {
+            'id': employee.id,
+            'email': employee.email,
+            'full_name': employee.full_name,
+            'role': employee.role,
+            'organization_id': employee.organization_id,
+            'organization': employee.organization,
+            'is_active': employee.is_active,
+            'created_at': employee.created_at,
+            'updated_at': employee.updated_at,
+            'productivity_score': productivity_score,
+        }
+        employees_with_scores.append(employee_dict)
+    
     # Get total count for pagination
-    from sqlalchemy import func
     total_query = (
         db.query(func.count(User.id))
         .filter(
             User.organization_id == current_admin.organization_id,
+            User.role == UserRole.EMPLOYEE,
             User.is_deleted == False,
         )
     )
@@ -92,12 +134,14 @@ def list_employees(
         total_query = total_query.filter(User.is_active == False)
     
     total = total_query.scalar() or 0
+    total_pages = (total + limit - 1) // limit if total > 0 else 1
     
     return EmployeeListResponse(
-        employees=[UserResponse.model_validate(emp) for emp in employees],
+        items=[UserResponse.model_validate(emp) for emp in employees_with_scores],
         total=total,
+        page=page,
         limit=limit,
-        offset=offset,
+        total_pages=total_pages
     )
 
 
@@ -117,6 +161,147 @@ def get_employee(
         employee_id=employee_id,
     )
     return UserResponse.model_validate(employee)
+
+
+@router.get("/organization-members/{user_id}", response_model=UserResponse)
+def get_organization_member(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin_with_org),
+):
+    """
+    Get details of a specific organization member (ADMIN or EMPLOYEE) for organization reports.
+    Only accessible by ADMIN users who belong to the same organization.
+    """
+    from app.models.models import UserRole
+    
+    user = db.query(User).filter(
+        User.id == user_id,
+        User.organization_id == current_admin.organization_id,
+        User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE]),
+        User.is_deleted == False,
+    ).first()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found or does not belong to your organization."
+        )
+    
+    return UserResponse.model_validate(user)
+
+
+@router.get("/organization-members", response_model=OrganizationMembersListResponse)
+def list_organization_members(
+    search: Optional[str] = Query(None, description="Search by name or email"),
+    status_filter: Optional[str] = Query(None, description="Filter by status: active or inactive"),
+    page: int = Query(1, ge=1, description="Page number (1-based)"),
+    limit: int = Query(10, ge=1, le=100, description="Items per page"),
+    db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin_with_org),
+):
+    """
+    List all organization members (ADMIN + EMPLOYEE) for organization reports.
+    Only accessible by ADMIN users who belong to an organization.
+    Uses 1-based pagination with 10 items per page.
+    """
+    from datetime import date, timedelta
+    from app.analytics.services.analytics_service import get_user_summary
+    
+    # Calculate offset from page
+    offset = (page - 1) * limit
+    
+    members = get_organization_members(
+        db=db,
+        organization_id=current_admin.organization_id,
+        search=search,
+        status_filter=status_filter,
+        limit=limit,
+        offset=offset,
+    )
+    
+    # Get analytics stats for each member (last 30 days)
+    end_date = date.today()
+    start_date = end_date - timedelta(days=30)
+    
+    # Get all member IDs for batch report count query
+    member_ids = [member.id for member in members]
+    
+    # Batch query for report counts
+    report_counts = {}
+    if member_ids:
+        report_query = (
+            db.query(AIReportCache.user_id, func.count(AIReportCache.id))
+            .filter(AIReportCache.user_id.in_(member_ids))
+            .group_by(AIReportCache.user_id)
+        )
+        for user_id, count in report_query.all():
+            report_counts[user_id] = count
+    
+    members_with_stats = []
+    for member in members:
+        try:
+            # Get user summary for analytics stats
+            summary = get_user_summary(db, member, start_date, end_date)
+            focus_score = summary.focus_score.score if summary.focus_score else None
+            # Calculate productivity score as percentage of productive time
+            productive_time = summary.productivity.productive.duration_seconds
+            total_active_time = summary.focus_score.total_active_time if summary.focus_score else 0
+            productivity_score = (productive_time / total_active_time * 100) if total_active_time > 0 else None
+        except Exception:
+            # If no activity data, set stats to None
+            focus_score = None
+            productivity_score = None
+        
+        # Create a dict with member data plus stats
+        member_dict = {
+            'id': member.id,
+            'email': member.email,
+            'full_name': member.full_name,
+            'role': member.role,
+            'organization_id': member.organization_id,
+            'organization': member.organization,
+            'is_active': member.is_active,
+            'created_at': member.created_at,
+            'updated_at': member.updated_at,
+            'focus_score': focus_score,
+            'productivity_score': productivity_score,
+            'total_reports': report_counts.get(member.id, 0),
+        }
+        members_with_stats.append(member_dict)
+    
+    # Get total count for pagination
+    from app.models.models import UserRole
+    total_query = (
+        db.query(func.count(User.id))
+        .filter(
+            User.organization_id == current_admin.organization_id,
+            User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE]),
+            User.is_deleted == False,
+        )
+    )
+    
+    if search:
+        search_term = f"%{search}%"
+        total_query = total_query.filter(
+            (User.full_name.ilike(search_term)) | (User.email.ilike(search_term))
+        )
+    
+    if status_filter == "active":
+        total_query = total_query.filter(User.is_active == True)
+    elif status_filter == "inactive":
+        total_query = total_query.filter(User.is_active == False)
+    
+    total = total_query.scalar() or 0
+    total_pages = (total + limit - 1) // limit if total > 0 else 1
+    
+    return OrganizationMembersListResponse(
+        items=[OrganizationMemberWithStats(**member) for member in members_with_stats],
+        total=total,
+        page=page,
+        limit=limit,
+        total_pages=total_pages
+    )
 
 
 @router.patch("/employees/{employee_id}/toggle-status", response_model=EmployeeStatusUpdate)
@@ -281,13 +466,14 @@ def list_employee_reports(
     if current_admin.organization_id is None:
         return []
     
-    # Verify the employee belongs to the same organization
-    employee = db.query(User).filter(
+    # Verify the user belongs to the same organization (ADMIN or EMPLOYEE)
+    user = db.query(User).filter(
         User.id == employee_id,
-        User.organization_id == current_admin.organization_id
+        User.organization_id == current_admin.organization_id,
+        User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE])
     ).first()
     
-    if not employee:
+    if not user:
         return []
     
     # Get all cached reports for this employee
@@ -337,24 +523,25 @@ def download_employee_report_pdf(
             status_code=400
         )
     
-    # Verify the employee belongs to the same organization
-    employee = db.query(User).filter(
+    # Verify the user belongs to the same organization (ADMIN or EMPLOYEE)
+    user = db.query(User).filter(
         User.id == employee_id,
-        User.organization_id == current_admin.organization_id
+        User.organization_id == current_admin.organization_id,
+        User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE])
     ).first()
     
-    if not employee:
+    if not user:
         return None
     
     # Generate PDF
-    pdf_buffer = generate_employee_report_pdf(db, employee, start_date, end_date)
+    pdf_buffer = generate_employee_report_pdf(db, user, start_date, end_date)
     
     # Return PDF as response
     return Response(
         content=pdf_buffer.getvalue(),
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f"attachment; filename=productivity_report_{employee.full_name.replace(' ', '_')}_{start_date}_to_{end_date}.pdf"
+            "Content-Disposition": f"attachment; filename=productivity_report_{user.full_name.replace(' ', '_')}_{start_date}_to_{end_date}.pdf"
         }
     )
 
@@ -448,7 +635,8 @@ def get_employee_profile(
     # Verify the employee belongs to the same organization
     employee = db.query(User).filter(
         User.id == employee_id,
-        User.organization_id == current_admin.organization_id
+        User.organization_id == current_admin.organization_id,
+        User.role == UserRole.EMPLOYEE
     ).first()
     
     if not employee:

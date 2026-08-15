@@ -51,6 +51,13 @@ export const authService = {
         if (error.response?.status === 401) {
           throw new Error('Invalid email or password');
         }
+        if (error.response?.status === 403) {
+          const detail = error.response.data?.detail;
+          if (typeof detail === 'string') {
+            throw new Error(detail);
+          }
+          throw new Error('Your account is currently inactive. Please contact your administrator for assistance.');
+        }
         if (error.response?.status === 422) {
           const detail = error.response.data?.detail;
           if (typeof detail === 'string') {
@@ -114,6 +121,72 @@ export const authService = {
       return response.data;
     } catch (error) {
       throw new Error('Session expired. Please log in again');
+    }
+  },
+
+  /**
+   * Validate invitation token
+   */
+  validateInvitation: async (token: string) => {
+    try {
+      const response = await axios.get('/auth/invitations/validate', {
+        params: { token },
+      });
+      return response.data;
+    } catch (error) {
+      if (isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          throw new Error('Invalid invitation link');
+        }
+        if (error.response?.status === 400) {
+          const detail = error.response.data?.detail;
+          if (typeof detail === 'string') {
+            throw new Error(detail);
+          }
+          throw new Error('Invalid invitation');
+        }
+        if (!error.response) {
+          throw new Error('Network unavailable. Please check your connection');
+        }
+        if (error.response?.status >= 500) {
+          throw new Error('Server temporarily unavailable. Please try again later');
+        }
+      }
+      throw new Error('Failed to validate invitation');
+    }
+  },
+
+  /**
+   * Complete setup with invitation token
+   */
+  completeSetup: async (token: string, full_name: string, password: string) => {
+    try {
+      const response = await axios.post('/auth/complete-setup', {
+        token,
+        full_name,
+        password,
+      });
+      return response.data;
+    } catch (error) {
+      if (isAxiosError(error)) {
+        if (error.response?.status === 404) {
+          throw new Error('Invalid invitation token');
+        }
+        if (error.response?.status === 400) {
+          const detail = error.response.data?.detail;
+          if (typeof detail === 'string') {
+            throw new Error(detail);
+          }
+          throw new Error('Invalid setup data');
+        }
+        if (!error.response) {
+          throw new Error('Network unavailable. Please check your connection');
+        }
+        if (error.response?.status >= 500) {
+          throw new Error('Server temporarily unavailable. Please try again later');
+        }
+      }
+      throw new Error('Setup failed. Please try again');
     }
   },
 };

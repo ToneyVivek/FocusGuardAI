@@ -2,11 +2,14 @@
  * Organization Page - Employee Management
  * Admin-only page for managing organization employees
  */
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { organizationService } from '../../services/organization';
 import type { User, Invitation } from '../../types';
 import { Search, Plus, Mail, User as UserIcon, UserCheck, UserX, Trash2, RefreshCw } from 'lucide-react';
+import { Pagination } from '../../components/common/Pagination';
+
+type ProductivitySortOption = 'default' | 'highest' | 'lowest';
 
 export const OrganizationPage: React.FC = () => {
   const { user } = useAuth();
@@ -16,25 +19,32 @@ export const OrganizationPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [productivitySort, setProductivitySort] = useState<ProductivitySortOption>('default');
   const [inviteEmail, setInviteEmail] = useState('');
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviting, setInviting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const fetchEmployees = useCallback(async () => {
     try {
       setLoading(true);
-      const params: any = {};
+      const params: any = {
+        page: currentPage,
+        limit: 10,
+      };
       if (searchTerm) params.search = searchTerm;
       if (statusFilter !== 'all') params.status_filter = statusFilter;
       
       const response = await organizationService.getEmployees(params);
-      setEmployees(response.employees);
+      setEmployees(response.items);
+      setTotalPages(response.total_pages);
     } catch (error) {
       console.error('Failed to fetch employees:', error);
     } finally {
       setLoading(false);
     }
-  }, [searchTerm, statusFilter]);
+  }, [searchTerm, statusFilter, currentPage]);
 
   const fetchInvitations = useCallback(async () => {
     try {
@@ -47,6 +57,25 @@ export const OrganizationPage: React.FC = () => {
       setLoading(false);
     }
   }, []);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  };
+
+  const handleStatusFilterChange = (value: 'all' | 'active' | 'inactive') => {
+    setStatusFilter(value);
+    setCurrentPage(1);
+  };
+
+  const handleProductivitySortChange = (value: ProductivitySortOption) => {
+    setProductivitySort(value);
+    setCurrentPage(1);
+  };
 
   useEffect(() => {
     if (activeTab === 'employees') {
@@ -112,6 +141,31 @@ export const OrganizationPage: React.FC = () => {
     }
   };
 
+  // Sort employees by productivity score
+  const sortedEmployees = useMemo(() => {
+    let result = [...employees];
+    
+    if (productivitySort !== 'default') {
+      result.sort((a, b) => {
+        const aHasScore = a.productivity_score !== null && a.productivity_score !== undefined;
+        const bHasScore = b.productivity_score !== null && b.productivity_score !== undefined;
+        
+        // Put members without scores at the end
+        if (!aHasScore && !bHasScore) return 0;
+        if (!aHasScore) return 1;
+        if (!bHasScore) return -1;
+        
+        if (productivitySort === 'highest') {
+          return (b.productivity_score || 0) - (a.productivity_score || 0);
+        } else {
+          return (a.productivity_score || 0) - (b.productivity_score || 0);
+        }
+      });
+    }
+    
+    return result;
+  }, [employees, productivitySort]);
+
   // Only admins can access this page
   if (user?.role !== 'ADMIN') {
     return (
@@ -170,18 +224,27 @@ export const OrganizationPage: React.FC = () => {
               type="text"
               placeholder="Search by name or email..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
+            onChange={(e) => handleStatusFilterChange(e.target.value as 'all' | 'active' | 'inactive')}
             className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
+          </select>
+          <select
+            value={productivitySort}
+            onChange={(e) => handleProductivitySortChange(e.target.value as ProductivitySortOption)}
+            className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="default">Productivity</option>
+            <option value="highest">Highest → Lowest</option>
+            <option value="lowest">Lowest → Highest</option>
           </select>
         </div>
       )}
@@ -200,31 +263,35 @@ export const OrganizationPage: React.FC = () => {
               <p className="text-sm">Invite team members to get started</p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead className="bg-gray-900">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
-                    Name
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
-                    Email
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
-                    Role
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
-                    Joined
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-700">
-                {employees.map((employee) => (
+            <div>
+              <table className="w-full">
+                <thead className="bg-gray-900">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Name
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Email
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Role
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Productivity
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Joined
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-700">
+                  {sortedEmployees.map((employee) => (
                   <tr key={employee.id} className="hover:bg-gray-750">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
@@ -252,6 +319,11 @@ export const OrganizationPage: React.FC = () => {
                       >
                         {employee.is_active ? 'Active' : 'Inactive'}
                       </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-gray-300">
+                      {employee.productivity_score !== null && employee.productivity_score !== undefined
+                        ? `${employee.productivity_score.toFixed(1)}%`
+                        : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-gray-400 text-sm">
                       {new Date(employee.created_at).toLocaleDateString()}
@@ -282,6 +354,14 @@ export const OrganizationPage: React.FC = () => {
                 ))}
               </tbody>
             </table>
+            
+            {/* Pagination */}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+            </div>
           )}
         </div>
       )}

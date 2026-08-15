@@ -15,9 +15,9 @@ API_PREFIX = "/api/v1"
 TEST_SUPER_ADMIN_EMAIL = "superadmin@gmail.com"
 TEST_SUPER_ADMIN_PASSWORD = "SuperAdmin123!"
 TEST_ORG_NAME = "Test Organization"
-TEST_ADMIN_EMAIL = "test_admin@focusguard.test"
+TEST_ADMIN_EMAIL = "test_admin@example.com"
 TEST_ADMIN_PASSWORD = "TestAdmin123!"
-TEST_EMPLOYEE_EMAIL = "test_employee@focusguard.test"
+TEST_EMPLOYEE_EMAIL = "test_employee@example.com"
 TEST_EMPLOYEE_PASSWORD = "TestEmployee123!"
 
 # Test results
@@ -335,7 +335,7 @@ def run_tests():
     
     # Test admin invitation
     if org_id:
-        test_admin_email = f"test_admin_{hash('test')}@focusguard.test"
+        test_admin_email = f"test_admin_{hash('test')}@example.com"
         response = api_request("POST", f"/super-admin/organizations/{org_id}/admins",
                              token=super_admin_token, params={"email": test_admin_email})
         if "error" not in response and "invitation_token" in response:

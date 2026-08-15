@@ -40,6 +40,8 @@ def get_organization_employees(
     """
     Get list of employees in an organization with optional search and filtering.
     
+    This is for EMPLOYEE MANAGEMENT - returns only EMPLOYEE users.
+    
     Args:
         db: Database session
         organization_id: Organization ID
@@ -49,12 +51,13 @@ def get_organization_employees(
         offset: Offset for pagination
         
     Returns:
-        List of users
+        List of users with role EMPLOYEE
     """
     query = (
         db.query(User)
         .filter(
             User.organization_id == organization_id,
+            User.role == UserRole.EMPLOYEE,
             User.is_deleted == False,
         )
     )
@@ -81,6 +84,61 @@ def get_organization_employees(
     return employees
 
 
+def get_organization_members(
+    db: Session,
+    organization_id: int,
+    search: Optional[str] = None,
+    status_filter: Optional[str] = None,
+    limit: int = 100,
+    offset: int = 0,
+) -> List[User]:
+    """
+    Get list of all organization members (ADMIN + EMPLOYEE) for organization reports.
+    
+    This is for ORGANIZATION REPORTS - returns both ADMIN and EMPLOYEE users.
+    
+    Args:
+        db: Database session
+        organization_id: Organization ID
+        search: Optional search term for name or email
+        status_filter: Optional filter by status ('active', 'inactive')
+        limit: Maximum number of results
+        offset: Offset for pagination
+        
+    Returns:
+        List of users with role ADMIN or EMPLOYEE
+    """
+    query = (
+        db.query(User)
+        .filter(
+            User.organization_id == organization_id,
+            User.role.in_([UserRole.ADMIN, UserRole.EMPLOYEE]),
+            User.is_deleted == False,
+        )
+    )
+    
+    # Apply search filter
+    if search:
+        search_term = f"%{search}%"
+        query = query.filter(
+            (User.full_name.ilike(search_term)) | (User.email.ilike(search_term))
+        )
+    
+    # Apply status filter
+    if status_filter == "active":
+        query = query.filter(User.is_active == True)
+    elif status_filter == "inactive":
+        query = query.filter(User.is_active == False)
+    
+    # Order by created_at descending (newest first)
+    query = query.order_by(User.created_at.desc())
+    
+    # Apply pagination
+    members = query.limit(limit).offset(offset).all()
+    
+    return members
+
+
 def get_employee_details(
     db: Session,
     organization_id: int,
@@ -105,6 +163,7 @@ def get_employee_details(
         .filter(
             User.id == employee_id,
             User.organization_id == organization_id,
+            User.role == UserRole.EMPLOYEE,
             User.is_deleted == False,
         )
         .first()
@@ -145,6 +204,7 @@ def toggle_employee_status(
         .filter(
             User.id == employee_id,
             User.organization_id == organization_id,
+            User.role == UserRole.EMPLOYEE,
             User.is_deleted == False,
         )
         .first()
@@ -217,6 +277,7 @@ def remove_employee(
         .filter(
             User.id == employee_id,
             User.organization_id == organization_id,
+            User.role == UserRole.EMPLOYEE,
             User.is_deleted == False,
         )
         .first()

@@ -14,10 +14,12 @@ from app.schemas.schemas import (
     Token,
     TokenWithRefresh,
     UserResponse,
+    InvitationValidationResponse,
 )
 from app.services.auth import authenticate_user, register_bootstrap_admin
 from app.services.invitation import process_onboarding_setup
 from app.services.refresh_token_service import refresh_token_service
+from app.models.models import Invitation, Organization
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -56,6 +58,14 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    # Check if user account is inactive
+    if not user.is_active:
+        print(f"[AUTH] Login failed - account inactive for user_id: {user.id}, email: {user.email}")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is currently inactive. Please contact your administrator for assistance.",
+        )
+
     print(f"[AUTH] User authenticated - user_id: {user.id}, email: {user.email}")
     access_token = create_access_token(
         subject=user.email,
@@ -86,6 +96,55 @@ def read_users_me(current_user: User = Depends(get_current_user)):
 def complete_setup(request: Request, setup_in: OnboardingSetup, db: Session = Depends(get_db)):
     """Completes onboarding for an invited employee using a secure invitation token."""
     return process_onboarding_setup(db=db, setup_in=setup_in)
+
+
+@router.get("/invitations/validate", response_model=InvitationValidationResponse)
+def validate_invitation(token: str, db: Session = Depends(get_db)):
+    """
+    Validates an invitation token and returns safe invitation information.
+    Used by the frontend setup page to pre-fill information before the user completes setup.
+    """
+    from app.services.invitation import _ensure_utc_aware
+    from datetime import datetime, timezone
+    
+    invitation = (
+        db.query(Invitation)
+        .filter(Invitation.invitation_token == token, Invitation.is_deleted == False)
+        .first()
+    )
+
+    if not invitation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Invalid invitation token.",
+        )
+
+    if invitation.is_used:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This invitation has already been used.",
+        )
+
+    if _ensure_utc_aware(invitation.expires_at) < datetime.now(timezone.utc):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This invitation has expired.",
+        )
+
+    org = db.query(Organization).filter(Organization.id == invitation.organization_id).first()
+    if not org:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Organization not found.",
+        )
+
+    return {
+        "valid": True,
+        "email": invitation.email,
+        "role": invitation.role,
+        "organization_name": org.organization_name,
+        "expires_at": invitation.expires_at,
+    }
 
 
 @router.post("/refresh", response_model=TokenWithRefresh)

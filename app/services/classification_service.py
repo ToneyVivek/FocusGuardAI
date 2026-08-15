@@ -32,6 +32,8 @@ class WebsiteClassificationService:
         "medium.com": (WebsiteCategory.DEVELOPMENT, ProductivityClassification.PRODUCTIVE),
         "codepen.io": (WebsiteCategory.DEVELOPMENT, ProductivityClassification.PRODUCTIVE),
         "replit.com": (WebsiteCategory.DEVELOPMENT, ProductivityClassification.PRODUCTIVE),
+        "leetcode.com": (WebsiteCategory.DEVELOPMENT, ProductivityClassification.PRODUCTIVE),
+        "geeksforgeeks.org": (WebsiteCategory.DEVELOPMENT, ProductivityClassification.PRODUCTIVE),
         
         # AI Tools
         "chat.openai.com": (WebsiteCategory.AI_TOOL, ProductivityClassification.PRODUCTIVE),

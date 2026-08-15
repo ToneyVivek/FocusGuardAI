@@ -9,6 +9,7 @@ import { lazy, Suspense } from 'react';
 
 // Pages
 import { LoginPage } from '../pages/Login';
+import { CompleteSetupPage } from '../pages/Auth/CompleteSetup';
 import { DashboardPage } from '../pages/Dashboard';
 import { OrganizationPage } from '../pages/Organization';
 import { OrganizationDashboardPage } from '../pages/OrganizationDashboard';
@@ -17,6 +18,13 @@ import { EmployeeProfilePage } from '../pages/EmployeeProfile';
 import { ProfilePage } from '../pages/Profile';
 import { SettingsPage } from '../pages/Settings';
 import { NotFoundPage } from '../pages/NotFound';
+import { SuperAdminDashboardPage } from '../pages/SuperAdmin/Dashboard';
+import { SuperAdminOrganizationsPage } from '../pages/SuperAdmin/Organizations';
+import { SuperAdminOrganizationDetailsPage } from '../pages/SuperAdmin/OrganizationDetails';
+import { SuperAdminAdminManagementPage } from '../pages/SuperAdmin/AdminManagement';
+import { SuperAdminAnalyticsPage } from '../pages/SuperAdmin/Analytics';
+import { SuperAdminAuditLogsPage } from '../pages/SuperAdmin/AuditLogs';
+import { SuperAdminOrganizationRequestsPage } from '../pages/SuperAdmin/OrganizationRequests';
 
 // Lazy load Analytics, Reports, and AI pages to reduce bundle size
 const AnalyticsPage = lazy(() => import('../pages/Analytics').then(m => ({ default: m.AnalyticsPage })));
@@ -55,6 +63,10 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: '/setup',
+    element: <CompleteSetupPage />,
+  },
+  {
     path: '/',
     element: (
       <ProtectedRoute>
@@ -64,19 +76,35 @@ export const router = createBrowserRouter([
     children: [
       {
         path: 'dashboard',
-        element: <DashboardPage />,
+        element: (
+          <ProtectedRoute requiereRoles={['EMPLOYEE', 'ADMIN']}>
+            <DashboardPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'analytics',
-        element: <AnalyticsPageWrapper />,
+        element: (
+          <ProtectedRoute requiereRoles={['EMPLOYEE', 'ADMIN']}>
+            <AnalyticsPageWrapper />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'reports',
-        element: <ReportsPageWrapper />,
+        element: (
+          <ProtectedRoute requiereRoles={['EMPLOYEE', 'ADMIN']}>
+            <ReportsPageWrapper />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'ai',
-        element: <AIPageWrapper />,
+        element: (
+          <ProtectedRoute requiereRoles={['EMPLOYEE', 'ADMIN']}>
+            <AIPageWrapper />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'organization',
@@ -117,6 +145,62 @@ export const router = createBrowserRouter([
       {
         path: 'settings',
         element: <SettingsPage />,
+      },
+      {
+        path: 'super-admin/dashboard',
+        element: (
+          <ProtectedRoute requiereRoles={['SUPER_ADMIN']}>
+            <SuperAdminDashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'super-admin/organizations',
+        element: (
+          <ProtectedRoute requiereRoles={['SUPER_ADMIN']}>
+            <SuperAdminOrganizationsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'super-admin/organizations/:orgId',
+        element: (
+          <ProtectedRoute requiereRoles={['SUPER_ADMIN']}>
+            <SuperAdminOrganizationDetailsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'super-admin/organization-requests',
+        element: (
+          <ProtectedRoute requiereRoles={['SUPER_ADMIN']}>
+            <SuperAdminOrganizationRequestsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'super-admin/admins',
+        element: (
+          <ProtectedRoute requiereRoles={['SUPER_ADMIN']}>
+            <SuperAdminAdminManagementPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'super-admin/analytics',
+        element: (
+          <ProtectedRoute requiereRoles={['SUPER_ADMIN']}>
+            <SuperAdminAnalyticsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'super-admin/audit-logs',
+        element: (
+          <ProtectedRoute requiereRoles={['SUPER_ADMIN']}>
+            <SuperAdminAuditLogsPage />
+          </ProtectedRoute>
+        ),
       },
     ],
   },

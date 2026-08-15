@@ -190,13 +190,16 @@ def process_onboarding_setup(db: Session, setup_in: OnboardingSetup) -> User:
         )
 
         # If this is an ADMIN invitation, set organization owner and activate organization
+        # Only set owner if no owner is currently assigned (first admin becomes owner)
         if invitation.role == UserRole.ADMIN:
             org = db.query(Organization).filter(Organization.id == invitation.organization_id).first()
             if org:
-                org.owner_admin_id = new_user.id
-                org.status = OrganizationStatus.ACTIVE
-                db.add(org)
-                db.commit()
+                # Only assign ownership if no owner is currently set
+                if org.owner_admin_id is None:
+                    org.owner_admin_id = new_user.id
+                    org.status = OrganizationStatus.ACTIVE
+                    db.add(org)
+                    db.commit()
 
         invitation.is_used = True
         db.add(invitation)
