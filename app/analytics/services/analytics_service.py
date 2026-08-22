@@ -20,6 +20,7 @@ from app.analytics.queries.analytics_queries import (
     get_activity_events_count_query,
     get_employee_rankings_query,
     get_trends_query,
+    get_hourly_analytics_query,
 )
 from app.analytics.utils.focus_score import calculate_focus_score
 from app.analytics.schemas.analytics_schemas import (
@@ -39,6 +40,8 @@ from app.analytics.schemas.analytics_schemas import (
     EmployeeRankingItem,
     Trends,
     TrendDataPoint,
+    HourlyAnalyticsResponse,
+    HourlyAnalyticsItem,
 )
 
 
@@ -773,3 +776,57 @@ def _get_category_display_name(category: WebsiteCategory) -> str:
         WebsiteCategory.SHOPPING: "Shopping",
     }
     return display_names.get(category, str(category).replace("_", " ").title())
+
+
+def get_user_hourly_analytics(
+    db: Session,
+    user: User,
+    target_date: Optional[date] = None
+) -> HourlyAnalyticsResponse:
+    """
+    Get hourly analytics for a specific date.
+    
+    Args:
+        db: Database session
+        user: Authenticated user
+        target_date: Target date (defaults to today)
+        
+    Returns:
+        Hourly analytics response
+    """
+    if user.organization_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="User must belong to an organization to view analytics."
+        )
+    
+    if target_date is None:
+        target_date = date.today()
+    
+    # Get hourly data
+    hourly_data = get_hourly_analytics_query(
+        db, user.organization_id, user.id, target_date, target_date
+    )
+    
+    # Convert to response format
+    hours = []
+    for hour, active_time, productive_time, idle_time in hourly_data:
+        # Calculate productivity score for this hour
+        productivity_score = 0.0
+        if active_time > 0:
+            productivity_score = round((productive_time / active_time) * 100, 1)
+        
+        hours.append(
+            HourlyAnalyticsItem(
+                hour=hour,
+                active_time_seconds=active_time,
+                productive_time_seconds=productive_time,
+                idle_time_seconds=idle_time,
+                productivity_score=productivity_score
+            )
+        )
+    
+    return HourlyAnalyticsResponse(
+        date=target_date.isoformat(),
+        hours=hours
+    )

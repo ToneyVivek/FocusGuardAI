@@ -162,7 +162,7 @@ export function getDateRangeParams(
  * Get date range for report type
  */
 export function getReportDateRange(
-  type: 'daily' | 'weekly' | 'monthly' | 'custom'
+  type: 'daily' | 'weekly' | 'monthly'
 ): { start_date: string; end_date: string } {
   switch (type) {
     case 'daily':
@@ -174,38 +174,12 @@ export function getReportDateRange(
       return getCurrentWeekRange();
     case 'monthly':
       return getCurrentMonthRange();
-    case 'custom':
-      return getLast30DaysRange();
     default:
       return {
         start_date: getTodayLocal(),
         end_date: getTodayLocal(),
       };
   }
-}
-
-/**
- * Calculate previous period dates for comparison
- */
-export function getPreviousPeriodDates(
-  _type: 'week' | 'month',
-  start: string,
-  end: string
-): { start_date: string; end_date: string } {
-  const currentStart = new Date(start);
-  const currentEnd = new Date(end);
-  const diffDays = Math.floor((currentEnd.getTime() - currentStart.getTime()) / (1000 * 60 * 60 * 24));
-  
-  const prevStart = new Date(currentStart);
-  const prevEnd = new Date(currentEnd);
-  
-  prevStart.setDate(prevStart.getDate() - diffDays - 1);
-  prevEnd.setDate(prevEnd.getDate() - diffDays - 1);
-  
-  return {
-    start_date: formatDateForAPI(prevStart),
-    end_date: formatDateForAPI(prevEnd),
-  };
 }
 
 /**
@@ -261,6 +235,128 @@ export function formatDateTimeForDisplay(dateString: string): string {
  */
 export function getCurrentTimestamp(): string {
   return new Date().toISOString();
+}
+
+/**
+ * Get all dates in a range (inclusive)
+ */
+export function getDatesInRange(start: string, end: string): string[] {
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const dates: string[] = [];
+  
+  const currentDate = new Date(startDate);
+  while (currentDate <= endDate) {
+    dates.push(formatDateForAPI(currentDate));
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+  
+  return dates;
+}
+
+/**
+ * Get day name from date (e.g., "Mon", "Tue")
+ */
+export function getDayName(dateString: string): string {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { weekday: 'short' });
+}
+
+/**
+ * Get week number and date range for a date within a 30-day period
+ */
+export function getWeekInfo(dateString: string, startDate: string): { weekNumber: number; weekStart: string; weekEnd: string } {
+  const date = new Date(dateString);
+  const start = new Date(startDate);
+  
+  // Calculate which week this date falls into (1-based)
+  const daysDiff = Math.floor((date.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  const weekNumber = Math.floor(daysDiff / 7) + 1;
+  
+  // Calculate week start and end
+  const weekStart = new Date(start);
+  weekStart.setDate(start.getDate() + (weekNumber - 1) * 7);
+  
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 6);
+  
+  // Ensure week end doesn't exceed the 30-day period
+  const end = new Date(startDate);
+  end.setDate(start.getDate() + 29);
+  if (weekEnd > end) {
+    weekEnd.setTime(end.getTime());
+  }
+  
+  return {
+    weekNumber,
+    weekStart: formatDateForAPI(weekStart),
+    weekEnd: formatDateForAPI(weekEnd),
+  };
+}
+
+/**
+ * Get week number and date range for a date within a month period
+ */
+export function getMonthWeekInfo(dateString: string, startDate: string, endDate: string): { weekNumber: number; weekStart: string; weekEnd: string } {
+  const date = new Date(dateString);
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  
+  // Calculate which week this date falls into (1-based)
+  const daysDiff = Math.floor((date.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  const weekNumber = Math.floor(daysDiff / 7) + 1;
+  
+  // Calculate week start and end
+  const weekStart = new Date(start);
+  weekStart.setDate(start.getDate() + (weekNumber - 1) * 7);
+  
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 6);
+  
+  // Ensure week end doesn't exceed the month period
+  if (weekEnd > end) {
+    weekEnd.setTime(end.getTime());
+  }
+  
+  return {
+    weekNumber,
+    weekStart: formatDateForAPI(weekStart),
+    weekEnd: formatDateForAPI(weekEnd),
+  };
+}
+
+/**
+ * Get aggregation level based on date range length
+ */
+export function getAggregationLevel(start: string, end: string): 'hourly' | 'daily' | 'weekly' | 'monthly' {
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const daysDiff = Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  
+  if (daysDiff <= 2) return 'hourly';
+  if (daysDiff <= 14) return 'daily';
+  if (daysDiff <= 60) return 'weekly';
+  return 'monthly';
+}
+
+/**
+ * Get previous period dates for comparison
+ */
+export function getPreviousPeriodDates(start: string, end: string): { start: string; end: string } {
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const daysDiff = Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+  
+  const prevStart = new Date(startDate);
+  const prevEnd = new Date(endDate);
+  
+  prevStart.setDate(startDate.getDate() - daysDiff - 1);
+  prevEnd.setDate(endDate.getDate() - daysDiff - 1);
+  
+  return {
+    start: formatDateForAPI(prevStart),
+    end: formatDateForAPI(prevEnd),
+  };
 }
 
 /**

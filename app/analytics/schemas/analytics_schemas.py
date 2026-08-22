@@ -116,12 +116,26 @@ class EmployeeRankings(BaseModel):
 
 class TrendDataPoint(BaseModel):
     """Trend data point."""
-    date: str = Field(..., description="Date in YYYY-MM-DD format")
+    date: str = Field(..., description="Date in ISO-8601 format")
     productive_time: int = Field(..., description="Productive time in seconds")
     total_active_time: int = Field(..., description="Total active time in seconds")
-    focus_score: float = Field(..., description="Focus score for the day")
 
 
 class Trends(BaseModel):
-    """Trends data."""
-    data_points: List[TrendDataPoint] = Field(..., description="Trend data points")
+    """Trends data over time."""
+    trends: List[TrendDataPoint] = Field(..., description="List of trend data points")
+
+
+class HourlyAnalyticsItem(BaseModel):
+    """Hourly analytics item."""
+    hour: int = Field(..., description="Hour of day (0-23)")
+    active_time_seconds: int = Field(..., description="Active time in seconds")
+    productive_time_seconds: int = Field(..., description="Productive time in seconds")
+    idle_time_seconds: int = Field(..., description="Idle time in seconds")
+    productivity_score: float = Field(..., description="Productivity score percentage")
+
+
+class HourlyAnalyticsResponse(BaseModel):
+    """Hourly analytics response."""
+    date: str = Field(..., description="Date in ISO-8601 format")
+    hours: List[HourlyAnalyticsItem] = Field(..., description="List of hourly analytics")

@@ -24,8 +24,8 @@ export const AnalyticsPage: React.FC = () => {
     <div className="min-h-0">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Analytics</h1>
-        <p className="text-gray-600">Analyze your browsing behavior and productivity over time</p>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Analytics</h1>
+        <p className="text-gray-600 dark:text-gray-400">Analyze your browsing behavior and productivity over time</p>
       </div>
 
       {/* Date Range Filter */}

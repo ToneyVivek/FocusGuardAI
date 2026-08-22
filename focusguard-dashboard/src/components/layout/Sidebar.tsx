@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, BarChart3 as BarChartIcon, Building, User, Settings, LogOut, Loader2, FileText, Bot, TrendingUp, Shield, Users, Building2 } from 'lucide-react';
+import { LayoutDashboard, BarChart3 as BarChartIcon, Building, User, LogOut, Loader2, FileText, Bot, TrendingUp, Shield, Users, Building2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 const navItems = [
@@ -13,7 +13,6 @@ const navItems = [
   { label: 'Reports', path: '/reports', icon: FileText },
   { label: 'AI Coach', path: '/ai', icon: Bot },
   { label: 'Profile', path: '/profile', icon: User },
-  { label: 'Settings', path: '/settings', icon: Settings },
 ];
 
 const adminNavItems = [
@@ -51,11 +50,11 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 bg-gray-900 text-white fixed top-0 left-0 bottom-0 flex flex-col">
+    <aside className="w-64 bg-gray-900 dark:bg-gray-950 text-white fixed top-0 left-0 bottom-0 flex flex-col">
       {/* Logo/Brand */}
-      <div className="p-6 border-b border-gray-800">
+      <div className="p-6 border-b border-gray-800 dark:border-gray-800">
         <h1 className="text-xl font-bold">FocusGuard</h1>
-        <p className="text-gray-400 text-sm">Productivity Dashboard</p>
+        <p className="text-gray-400 dark:text-gray-500 text-sm">Productivity Dashboard</p>
       </div>
 
       {/* Navigation */}
@@ -64,7 +63,7 @@ export const Sidebar: React.FC = () => {
           {user?.role === 'SUPER_ADMIN' ? (
             <>
               <li className="pt-4 pb-2">
-                <span className="text-xs text-gray-500 uppercase tracking-wider px-4">Super Admin</span>
+                <span className="text-xs text-gray-500 dark:text-gray-600 uppercase tracking-wider px-4">Super Admin</span>
               </li>
               {superAdminNavItems.map((item) => {
                 const Icon = item.icon;
@@ -76,7 +75,7 @@ export const Sidebar: React.FC = () => {
                         `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                           isActive
                             ? 'bg-blue-600 text-white'
-                            : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                            : 'text-gray-300 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-800 hover:text-white'
                         }`
                       }
                     >
@@ -99,7 +98,7 @@ export const Sidebar: React.FC = () => {
                         `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                           isActive
                             ? 'bg-blue-600 text-white'
-                            : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                            : 'text-gray-300 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-800 hover:text-white'
                         }`
                       }
                     >
@@ -112,7 +111,7 @@ export const Sidebar: React.FC = () => {
               {user?.role === 'ADMIN' && (
                 <>
                   <li className="pt-4 pb-2">
-                    <span className="text-xs text-gray-500 uppercase tracking-wider px-4">Admin</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-600 uppercase tracking-wider px-4">Admin</span>
                   </li>
                   {adminNavItems.map((item) => {
                     const Icon = item.icon;
@@ -124,7 +123,7 @@ export const Sidebar: React.FC = () => {
                             `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                               isActive
                                 ? 'bg-blue-600 text-white'
-                                : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                                : 'text-gray-300 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-800 hover:text-white'
                             }`
                           }
                         >
@@ -142,20 +141,20 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       {/* User Info & Logout */}
-      <div className="p-4 border-t border-gray-800">
+      <div className="p-4 border-t border-gray-800 dark:border-gray-800">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center">
+          <div className="w-10 h-10 bg-gray-700 dark:bg-gray-800 rounded-full flex items-center justify-center">
             <User size={20} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-medium truncate">{user?.full_name || 'User'}</p>
-            <p className="text-xs text-gray-400 truncate">{user?.email}</p>
+            <p className="text-xs text-gray-400 dark:text-gray-500 truncate">{user?.email}</p>
           </div>
         </div>
         <button
           onClick={handleLogout}
           disabled={isLoggingOut}
-          className="flex items-center gap-3 px-4 py-2 w-full text-gray-300 hover:bg-gray-800 hover:text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-3 px-4 py-2 w-full text-gray-300 dark:text-gray-400 hover:bg-gray-800 dark:hover:bg-gray-800 hover:text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isLoggingOut ? (
             <>

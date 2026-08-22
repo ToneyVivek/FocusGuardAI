@@ -12,6 +12,7 @@ from app.schemas.schemas import OnboardingSetup
 from app.services.audit import create_audit_log
 from app.services.auth import create_employee_user
 from app.services.email import send_invitation_email
+from app.services.notification import NotificationHelpers
 
 logger = logging.getLogger(__name__)
 
@@ -216,6 +217,19 @@ def process_onboarding_setup(db: Session, setup_in: OnboardingSetup) -> User:
             )
         except Exception as e:
             logger.error(f"Failed to create audit log for onboarding completion: {e}")
+        
+        # Notify the admin who sent the invitation that it was accepted
+        try:
+            org = db.query(Organization).filter(Organization.id == invitation.organization_id).first()
+            if org:
+                NotificationHelpers.invitation_accepted(
+                    db=db,
+                    admin_user_id=invitation.invited_by,
+                    organization_id=invitation.organization_id,
+                    user_name=new_user.full_name,
+                )
+        except Exception as e:
+            logger.error(f"Failed to create invitation accepted notification: {e}")
         
         logger.info(
             "User %s onboarded to organization ID %s with role %s",

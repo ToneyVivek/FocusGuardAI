@@ -73,14 +73,14 @@ export const SuperAdminDashboardPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Super Admin Dashboard</h1>
-          <p className="text-gray-600 mt-1">Platform-wide overview and management</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Super Admin Dashboard</h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">Platform-wide overview and management</p>
         </div>
         <button
           onClick={fetchData}
-          className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+          className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
         >
-          <RefreshCw size={16} />
+          <RefreshCw size={16} className="text-gray-600 dark:text-gray-300" />
           Refresh
         </button>
       </div>
@@ -91,33 +91,33 @@ export const SuperAdminDashboardPage: React.FC = () => {
           <KPICard
             title="Total Organizations"
             value={analytics.organizations}
-            icon={<Building2 className="text-blue-600" />}
+            icon={<Building2 className="text-blue-600 dark:text-blue-400" />}
             color="blue"
           />
           <KPICard
             title="Pending Organizations"
             value={analytics.pending_requests}
-            icon={<Clock className="text-yellow-600" />}
+            icon={<Clock className="text-yellow-600 dark:text-yellow-400" />}
             color="yellow"
           />
           <KPICard
             title="Total Admins"
             value={analytics.admins}
-            icon={<UserCheck className="text-green-600" />}
+            icon={<UserCheck className="text-green-600 dark:text-green-400" />}
             color="green"
           />
           <KPICard
             title="Total Employees"
             value={analytics.employees}
-            icon={<Users className="text-purple-600" />}
+            icon={<Users className="text-purple-600 dark:text-purple-400" />}
             color="purple"
           />
         </div>
       )}
 
       {/* Organization Status Overview */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Organization Status Overview</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6 mb-8">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Organization Status Overview</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatusCard status="ACTIVE" count={getStatusCount('ACTIVE')} color="green" />
           <StatusCard status="PENDING" count={getStatusCount('PENDING')} color="yellow" />
@@ -128,12 +128,12 @@ export const SuperAdminDashboardPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* Recent Activity */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Recent Activity</h2>
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Recent Activity</h2>
             <button
               onClick={() => navigate('/super-admin/audit-logs')}
-              className="text-blue-600 hover:text-blue-800 text-sm"
+              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 text-sm"
             >
               View All
             </button>
@@ -145,13 +145,13 @@ export const SuperAdminDashboardPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">No recent activity</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm">No recent activity</p>
           )}
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h2>
           <div className="grid grid-cols-2 gap-3">
             <QuickActionButton
               icon={<Plus size={20} />}
@@ -197,11 +197,11 @@ const KPICard: React.FC<KPICardProps> = ({ title, value, icon, color }) => {
   };
 
   return (
-    <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-6`}>
+    <div className={`bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6`}>
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-gray-600 text-sm">{title}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
+          <p className="text-gray-600 dark:text-gray-400 text-sm">{title}</p>
+          <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{value}</p>
         </div>
         <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
           {icon}
@@ -220,10 +220,10 @@ interface StatusCardProps {
 
 const StatusCard: React.FC<StatusCardProps> = ({ status, count, color }) => {
   const colorClasses = {
-    green: 'bg-green-100 text-green-800 border-green-200',
-    yellow: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-    red: 'bg-red-100 text-red-800 border-red-200',
-    gray: 'bg-gray-100 text-gray-800 border-gray-200',
+    green: 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/40 dark:text-green-300 dark:border-green-800',
+    yellow: 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-300 dark:border-yellow-800',
+    red: 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800',
+    gray: 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600',
   };
 
   return (
@@ -246,22 +246,22 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ log }) => {
   };
 
   return (
-    <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-      <div className="p-2 bg-blue-100 rounded-full">
-        <Shield size={16} className="text-blue-600" />
+    <div className="flex items-start gap-3 p-3 bg-gray-50 dark:bg-slate-700 rounded-lg">
+      <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-full">
+        <Shield size={16} className="text-blue-600 dark:text-blue-400" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
-          <p className="text-sm font-medium text-gray-900">{log.user_name || 'Unknown User'}</p>
-          <span className="text-xs text-gray-500">ID: {log.user_id}</span>
+          <p className="text-sm font-medium text-gray-900 dark:text-white">{log.user_name || 'Unknown User'}</p>
+          <span className="text-xs text-gray-500 dark:text-gray-400">ID: {log.user_id}</span>
         </div>
         <div className="flex items-center gap-2 mb-1">
-          <p className="text-xs text-gray-600">{log.organization_name || 'System'}</p>
-          {log.organization_id && <span className="text-xs text-gray-400">ID: {log.organization_id}</span>}
+          <p className="text-xs text-gray-600 dark:text-gray-400">{log.organization_name || 'System'}</p>
+          {log.organization_id && <span className="text-xs text-gray-400 dark:text-gray-500">ID: {log.organization_id}</span>}
         </div>
-        <p className="text-sm font-medium text-gray-900">{log.action}</p>
-        <p className="text-xs text-gray-500 mt-1 truncate">{log.audit_metadata}</p>
-        <p className="text-xs text-gray-400 mt-1">{formatDate(log.created_at)}</p>
+        <p className="text-sm font-medium text-gray-900 dark:text-white">{log.action}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">{log.audit_metadata}</p>
+        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{formatDate(log.created_at)}</p>
       </div>
     </div>
   );
@@ -278,10 +278,10 @@ const QuickActionButton: React.FC<QuickActionButtonProps> = ({ icon, label, onCl
   return (
     <button
       onClick={onClick}
-      className="flex flex-col items-center gap-2 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors border border-gray-200"
+      className="flex flex-col items-center gap-2 p-4 bg-gray-50 dark:bg-slate-700 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-600 transition-colors border border-gray-200 dark:border-slate-600"
     >
       {icon}
-      <span className="text-sm font-medium text-gray-700">{label}</span>
+      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
     </button>
   );
 };

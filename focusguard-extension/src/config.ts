@@ -4,6 +4,13 @@
  */
 
 /**
+ * Environment flag
+ * Set to true for development/testing with reduced thresholds
+ * Set to false for production with normal thresholds
+ */
+export const IS_DEVELOPMENT = false;
+
+/**
  * Application Configuration
  */
 export const config = {
@@ -84,3 +91,90 @@ export const QUEUE_CONFIG = {
    */
   MAX_IDLE_SIZE: 1000,
 } as const;
+
+/**
+ * Alert Configuration
+ * Productivity alert thresholds and intervals
+ */
+const ALERT_CONFIG_DEVELOPMENT = {
+  /**
+   * Long inactivity threshold (minutes)
+   */
+  longInactivityMinutes: 1,
+
+  /**
+   * Distraction alert evaluation window (minutes)
+   */
+  distractionWindowMinutes: 1,
+
+  /**
+   * Distraction alert minimum active time (minutes)
+   */
+  distractionMinActiveMinutes: 0.5, // 30 seconds
+
+  /**
+   * Distraction alert non-productive percentage threshold
+   */
+  distractionNonProductivePercentage: 60,
+
+  /**
+   * Break reminder consecutive productive work threshold (minutes)
+   */
+  breakProductiveMinutes: 1,
+
+  /**
+   * Alert evaluation interval (minutes)
+   * How often to evaluate distraction and break reminder alerts
+   */
+  evaluationIntervalMinutes: 0.25, // 15 seconds
+
+  /**
+   * Cooldowns (milliseconds)
+   */
+  distractionCooldownMs: 1 * 60 * 1000, // 1 minute
+  breakCooldownMs: 1 * 60 * 1000, // 1 minute
+} as const;
+
+const ALERT_CONFIG_PRODUCTION = {
+  /**
+   * Long inactivity threshold (minutes)
+   */
+  longInactivityMinutes: 10,
+
+  /**
+   * Distraction alert evaluation window (minutes)
+   */
+  distractionWindowMinutes: 30,
+
+  /**
+   * Distraction alert minimum active time (minutes)
+   */
+  distractionMinActiveMinutes: 10,
+
+  /**
+   * Distraction alert non-productive percentage threshold
+   */
+  distractionNonProductivePercentage: 60,
+
+  /**
+   * Break reminder consecutive productive work threshold (minutes)
+   */
+  breakProductiveMinutes: 90,
+
+  /**
+   * Alert evaluation interval (minutes)
+   * How often to evaluate distraction and break reminder alerts
+   */
+  evaluationIntervalMinutes: 5,
+
+  /**
+   * Cooldowns (milliseconds)
+   */
+  distractionCooldownMs: 60 * 60 * 1000, // 60 minutes
+  breakCooldownMs: 30 * 60 * 1000, // 30 minutes
+} as const;
+
+/**
+ * Alert configuration based on environment
+ */
+export const ALERT_CONFIG = IS_DEVELOPMENT ? ALERT_CONFIG_DEVELOPMENT : ALERT_CONFIG_PRODUCTION;

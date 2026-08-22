@@ -47,11 +47,11 @@ export const DailySummaryCard: React.FC<{ targetDate?: string }> = ({ targetDate
 
   if (error) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Today's Summary</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Today's Summary</h2>
         <div className="text-center py-12">
-          <AlertCircle size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 mb-4">Unable to load daily summary</p>
+          <AlertCircle size={48} className="text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400 mb-4">Unable to load daily summary</p>
           <button
             onClick={() => window.location.reload()}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -65,8 +65,8 @@ export const DailySummaryCard: React.FC<{ targetDate?: string }> = ({ targetDate
 
   if (!summary) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Today's Summary</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Today's Summary</h2>
         <EmptyState />
       </div>
     );
@@ -79,9 +79,9 @@ export const DailySummaryCard: React.FC<{ targetDate?: string }> = ({ targetDate
   console.log('Parsed sections:', sections);
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Today's Summary</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Today's Summary</h2>
         <div className="flex items-center gap-2">
           <span className={`text-2xl font-bold ${getFocusScoreColor(summary.focus_score)}`}>
             {Math.round(summary.focus_score)}%
@@ -92,28 +92,28 @@ export const DailySummaryCard: React.FC<{ targetDate?: string }> = ({ targetDate
         </div>
       </div>
 
-      <div className="border-t border-gray-200 my-4" />
+      <div className="border-t border-gray-200 dark:border-gray-700 my-4" />
 
       {/* Fallback: Show raw summary if parsing fails */}
       {Object.keys(sections).length === 0 ? (
-        <div className="text-sm text-gray-600 whitespace-pre-line leading-relaxed">
+        <div className="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-line leading-relaxed">
           {summary.summary}
         </div>
       ) : (
         /* Parsed Markdown Sections */
         Object.entries(sections).map(([section, content]) => (
           <div key={section} className="mb-4">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">{section}</h3>
-            <div className="text-sm text-gray-600 whitespace-pre-line leading-relaxed">
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{section}</h3>
+            <div className="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-line leading-relaxed">
               {content}
             </div>
           </div>
         ))
       )}
 
-      <div className="border-t border-gray-200 my-4" />
+      <div className="border-t border-gray-200 dark:border-gray-700 my-4" />
 
-      <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+      <button className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium">
         View Detailed Report →
       </button>
     </div>

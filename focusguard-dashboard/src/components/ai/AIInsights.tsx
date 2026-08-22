@@ -32,11 +32,11 @@ export const AIInsights: React.FC<{
 
   if (error) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Insights</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Insights</h2>
         <div className="text-center py-12">
-          <AlertCircle size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 mb-4">Unable to load insights</p>
+          <AlertCircle size={48} className="text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400 mb-4">Unable to load insights</p>
           <button
             onClick={() => window.location.reload()}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -50,8 +50,8 @@ export const AIInsights: React.FC<{
 
   if (!insights) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Insights</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Insights</h2>
         <EmptyState />
       </div>
     );
@@ -59,19 +59,19 @@ export const AIInsights: React.FC<{
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-gray-900">Productivity Insights</h2>
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Productivity Insights</h2>
 
       {/* Patterns */}
       {insights.patterns.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="text-blue-600" size={20} />
-            <h3 className="font-semibold text-gray-900">Patterns</h3>
+            <TrendingUp className="text-blue-600 dark:text-blue-400" size={20} />
+            <h3 className="font-semibold text-gray-900 dark:text-white">Patterns</h3>
           </div>
           <ul className="space-y-2">
             {insights.patterns.map((pattern, index) => (
-              <li key={index} className="flex items-start gap-2 text-sm text-gray-600">
-                <span className="text-blue-500 mt-0.5">•</span>
+              <li key={index} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <span className="text-blue-500 dark:text-blue-400 mt-0.5">•</span>
                 <span>{pattern}</span>
               </li>
             ))}
@@ -81,15 +81,15 @@ export const AIInsights: React.FC<{
 
       {/* Distractions */}
       {insights.distractions.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div className="flex items-center gap-2 mb-4">
-            <AlertTriangle className="text-amber-600" size={20} />
-            <h3 className="font-semibold text-gray-900">Distractions</h3>
+            <AlertTriangle className="text-amber-600 dark:text-amber-400" size={20} />
+            <h3 className="font-semibold text-gray-900 dark:text-white">Distractions</h3>
           </div>
           <ul className="space-y-2">
             {insights.distractions.map((distraction, index) => (
-              <li key={index} className="flex items-start gap-2 text-sm text-gray-600">
-                <span className="text-amber-500 mt-0.5">⚠</span>
+              <li key={index} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <span className="text-amber-500 dark:text-amber-400 mt-0.5">⚠</span>
                 <span>{distraction}</span>
               </li>
             ))}
@@ -98,12 +98,12 @@ export const AIInsights: React.FC<{
       )}
 
       {/* Category Balance */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Target className="text-green-600" size={20} />
-          <h3 className="font-semibold text-gray-900">Category Balance</h3>
+          <Target className="text-green-600 dark:text-green-400" size={20} />
+          <h3 className="font-semibold text-gray-900 dark:text-white">Category Balance</h3>
         </div>
-        <p className="text-sm text-gray-600">{insights.category_balance}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">{insights.category_balance}</p>
       </div>
 
       {/* Individual Insights */}
@@ -112,17 +112,17 @@ export const AIInsights: React.FC<{
           {insights.insights.map((insight, index) => (
             <div
               key={index}
-              className="bg-white rounded-xl shadow-sm border border-gray-100 p-5"
+              className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5"
             >
               <div className="flex items-center gap-2 mb-3">
-                <Lightbulb className="text-yellow-500" size={18} />
-                <span className="text-xs font-medium text-gray-500 uppercase">
+                <Lightbulb className="text-yellow-500 dark:text-yellow-400" size={18} />
+                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                   {insight.category}
                 </span>
               </div>
-              <p className="text-sm text-gray-700 mb-2">{insight.insight}</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">{insight.insight}</p>
               {insight.data_point && (
-                <p className="text-xs text-gray-500">{insight.data_point}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{insight.data_point}</p>
               )}
             </div>
           ))}
@@ -131,12 +131,12 @@ export const AIInsights: React.FC<{
 
       {/* Focus Score Recommendations */}
       {insights.focus_score_recommendations.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h3 className="font-semibold text-gray-900 mb-4">Focus Score Tips</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Focus Score Tips</h3>
           <ul className="space-y-2">
             {insights.focus_score_recommendations.map((tip, index) => (
-              <li key={index} className="flex items-start gap-2 text-sm text-gray-600">
-                <span className="text-green-500 mt-0.5">✓</span>
+              <li key={index} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <span className="text-green-500 dark:text-green-400 mt-0.5">✓</span>
                 <span>{tip}</span>
               </li>
             ))}
@@ -146,12 +146,12 @@ export const AIInsights: React.FC<{
 
       {/* Time Allocation Suggestions */}
       {insights.time_allocation_suggestions.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h3 className="font-semibold text-gray-900 mb-4">Time Allocation</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Time Allocation</h3>
           <ul className="space-y-2">
             {insights.time_allocation_suggestions.map((suggestion, index) => (
-              <li key={index} className="flex items-start gap-2 text-sm text-gray-600">
-                <span className="text-blue-500 mt-0.5">→</span>
+              <li key={index} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <span className="text-blue-500 dark:text-blue-400 mt-0.5">→</span>
                 <span>{suggestion}</span>
               </li>
             ))}

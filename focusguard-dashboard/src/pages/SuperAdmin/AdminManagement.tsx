@@ -207,10 +207,10 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
 
   const getStatusColor = (status: OrganizationStatus) => {
     const colors = {
-      ACTIVE: 'bg-green-100 text-green-800 border-green-200',
-      PENDING: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-      SUSPENDED: 'bg-red-100 text-red-800 border-red-200',
-      ARCHIVED: 'bg-gray-100 text-gray-800 border-gray-200',
+      ACTIVE: 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/40 dark:text-green-300 dark:border-green-800',
+      PENDING: 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-300 dark:border-yellow-800',
+      SUSPENDED: 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800',
+      ARCHIVED: 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600',
     };
     return colors[status];
   };
@@ -228,45 +228,45 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Admin Management</h1>
-          <p className="text-gray-600 mt-1">Manage admins across organizations</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Admin Management</h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">Manage admins across organizations</p>
         </div>
         <button
           onClick={handleRefresh}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+          className="flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
         >
-          <RefreshCw size={16} />
+          <RefreshCw size={16} className="text-gray-600 dark:text-gray-300" />
           Refresh
         </button>
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-          <p className="text-red-800">{error}</p>
-          <button onClick={() => setError(null)} className="text-red-600 hover:text-red-800 text-sm mt-2">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
+          <p className="text-red-800 dark:text-red-400">{error}</p>
+          <button onClick={() => setError(null)} className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-sm mt-2">
             Dismiss
           </button>
         </div>
       )}
       {successMessage && (
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
-          <p className="text-green-800">{successMessage}</p>
-          <button onClick={() => setSuccessMessage(null)} className="text-green-600 hover:text-green-800 text-sm mt-2">
+        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-6">
+          <p className="text-green-800 dark:text-green-400">{successMessage}</p>
+          <button onClick={() => setSuccessMessage(null)} className="text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 text-sm mt-2">
             Dismiss
           </button>
         </div>
       )}
 
       {/* Organization Selector */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6 mb-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">Select Organization</h2>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Select Organization</h2>
           <input
             type="text"
             placeholder="Search organizations..."
             value={searchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-64"
+            className="px-4 py-2 border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-64"
           />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -276,15 +276,15 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
               onClick={() => setSelectedOrg(org)}
               className={`p-4 rounded-lg border-2 text-left transition-colors ${
                 selectedOrg?.id === org.id
-                  ? 'border-blue-600 bg-blue-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20'
+                  : 'border-gray-200 dark:border-slate-600 hover:border-gray-300 dark:hover:border-slate-500'
               }`}
             >
               <div className="flex items-center gap-3 mb-2">
-                <Building2 size={20} className="text-blue-600" />
-                <span className="font-medium text-gray-900">{org.organization_name}</span>
+                <Building2 size={20} className="text-blue-600 dark:text-blue-400" />
+                <span className="font-medium text-gray-900 dark:text-white">{org.organization_name}</span>
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 dark:text-gray-400">
                 <p>ID: {org.id}</p>
                 <p>Status: <span className={`px-2 py-0.5 text-xs rounded-full border ${getStatusColor(org.status)}`}>{org.status}</span></p>
               </div>
@@ -293,8 +293,8 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
         </div>
         
         {organizations.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            <Building2 size={48} className="mx-auto mb-4 text-gray-300" />
+          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+            <Building2 size={48} className="mx-auto mb-4 text-gray-300 dark:text-gray-600" />
             <p>No organizations found</p>
           </div>
         )}
@@ -314,10 +314,10 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
           {/* Admin Actions */}
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Admins for {selectedOrg.organization_name}
               </h2>
-              <p className="text-sm text-gray-600">{admins.length} admin(s)</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{admins.length} admin(s)</p>
             </div>
             <button
               onClick={() => setShowInviteModal(true)}
@@ -329,56 +329,56 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
           </div>
 
           {/* Admins Table */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-6">
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden mb-6">
             {admins.length > 0 ? (
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Name
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Email
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Owner
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Created
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-200 dark:divide-slate-700">
                   {admins.map((admin) => (
-                    <tr key={admin.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <tr key={admin.id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                         <div className="flex items-center gap-2">
-                          {admin.id === selectedOrg.owner_admin_id && <Crown size={16} className="text-yellow-500" />}
+                          {admin.id === selectedOrg.owner_admin_id && <Crown size={16} className="text-yellow-500 dark:text-yellow-400" />}
                           {admin.full_name}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
                         {admin.email}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`px-2 py-1 text-xs font-medium rounded-full ${
                           admin.is_active
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                            : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
                         }`}>
                           {admin.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
                         {admin.id === selectedOrg.owner_admin_id ? 'Yes' : 'No'}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
                         {new Date(admin.created_at).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -388,7 +388,7 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
                               setSelectedAdmin(admin);
                               setShowResetPasswordModal(true);
                             }}
-                            className="text-blue-600 hover:text-blue-900"
+                            className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
                             title="Reset Password"
                           >
                             <Key size={16} />
@@ -398,14 +398,14 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
                               setSelectedAdmin(admin);
                               setShowStatusModal(true);
                             }}
-                            className="text-blue-600 hover:text-blue-900"
+                            className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
                             title={admin.is_active ? 'Deactivate' : 'Activate'}
                           >
                             <Power size={16} />
                           </button>
                           <button
                             onClick={() => handleResendInvitation(admin.id)}
-                            className="text-blue-600 hover:text-blue-900"
+                            className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
                             title="Resend Invitation"
                           >
                             <Mail size={16} />
@@ -416,7 +416,7 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
                                 setSelectedAdmin(admin);
                                 setShowTransferModal(true);
                               }}
-                              className="text-blue-600 hover:text-blue-900"
+                              className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
                               title="Transfer Ownership"
                             >
                               <Crown size={16} />
@@ -429,8 +429,8 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
                 </tbody>
               </table>
             ) : (
-              <div className="p-8 text-center text-gray-500">
-                <Users size={48} className="mx-auto mb-4 text-gray-300" />
+              <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+                <Users size={48} className="mx-auto mb-4 text-gray-300 dark:text-gray-600" />
                 <p>No admins found for this organization</p>
               </div>
             )}
@@ -438,41 +438,41 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
 
           {/* Employees Section */}
           {employees.length > 0 && (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-6 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">Employees ({employees.length})</h2>
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden">
+              <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Employees ({employees.length})</h2>
               </div>
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Name
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Email
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-200 dark:divide-slate-700">
                   {employees.map((employee) => (
-                    <tr key={employee.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <tr key={employee.id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                         {employee.full_name}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
                         {employee.email}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`px-2 py-1 text-xs font-medium rounded-full ${
                           employee.is_active
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                            : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
                         }`}>
                           {employee.is_active ? 'Active' : 'Inactive'}
                         </span>
@@ -483,7 +483,7 @@ export const SuperAdminAdminManagementPage: React.FC = () => {
                             setSelectedEmployee(employee);
                             setShowPromoteModal(true);
                           }}
-                          className="text-blue-600 hover:text-blue-900"
+                          className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
                         >
                           Promote to Admin
                         </button>
@@ -591,22 +591,22 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({ admin, onClose,
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Reset Password</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Reset Password</h2>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="bg-gray-50 rounded-lg p-4 mb-4">
-            <p className="font-medium text-gray-900">{admin.full_name}</p>
-            <p className="text-sm text-gray-600">{admin.email}</p>
+          <div className="bg-gray-50 dark:bg-slate-700 rounded-lg p-4 mb-4">
+            <p className="font-medium text-gray-900 dark:text-white">{admin.full_name}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{admin.email}</p>
           </div>
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-800 text-sm">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 text-red-800 dark:text-red-400 text-sm">
               {error}
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               New Password *
             </label>
             <input
@@ -615,11 +615,11 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({ admin, onClose,
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Confirm Password *
             </label>
             <input
@@ -628,14 +628,14 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({ admin, onClose,
               minLength={8}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
           <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               Cancel
             </button>
@@ -665,18 +665,18 @@ const StatusModal: React.FC<StatusModalProps> = ({ admin, onClose, onSubmit }) =
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             {newStatus ? 'Activate Admin' : 'Deactivate Admin'}
           </h2>
         </div>
         <div className="p-6 space-y-4">
-          <div className="bg-gray-50 rounded-lg p-4">
-            <p className="font-medium text-gray-900">{admin.full_name}</p>
-            <p className="text-sm text-gray-600">{admin.email}</p>
+          <div className="bg-gray-50 dark:bg-slate-700 rounded-lg p-4">
+            <p className="font-medium text-gray-900 dark:text-white">{admin.full_name}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{admin.email}</p>
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             {newStatus
               ? 'This will allow the admin to access the platform.'
               : 'This will prevent the admin from accessing the platform.'}
@@ -684,7 +684,7 @@ const StatusModal: React.FC<StatusModalProps> = ({ admin, onClose, onSubmit }) =
           <div className="flex justify-end gap-3 pt-4">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               Cancel
             </button>
@@ -739,30 +739,30 @@ const TransferOwnershipModal: React.FC<TransferOwnershipModalProps> = ({
   if (showConfirmation && newOwner) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-xl font-semibold text-gray-900">Transfer Ownership</h2>
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+          <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Transfer Ownership</h2>
           </div>
           <div className="p-6 space-y-4">
-            <div className="bg-gray-50 rounded-lg p-4">
-              <p className="text-sm text-gray-600">Organization</p>
-              <p className="font-medium text-gray-900">{organization.organization_name}</p>
+            <div className="bg-gray-50 dark:bg-slate-700 rounded-lg p-4">
+              <p className="text-sm text-gray-600 dark:text-gray-400">Organization</p>
+              <p className="font-medium text-gray-900 dark:text-white">{organization.organization_name}</p>
             </div>
-            <div className="bg-blue-50 rounded-lg p-4">
-              <p className="text-sm text-blue-600">Current Owner</p>
-              <p className="font-medium text-gray-900">{currentOwner?.full_name || 'Unknown'}</p>
+            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+              <p className="text-sm text-blue-600 dark:text-blue-400">Current Owner</p>
+              <p className="font-medium text-gray-900 dark:text-white">{currentOwner?.full_name || 'Unknown'}</p>
             </div>
-            <div className="bg-green-50 rounded-lg p-4">
-              <p className="text-sm text-green-600">New Owner</p>
-              <p className="font-medium text-gray-900">{newOwner.full_name}</p>
+            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+              <p className="text-sm text-green-600 dark:text-green-400">New Owner</p>
+              <p className="font-medium text-gray-900 dark:text-white">{newOwner.full_name}</p>
             </div>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
               This will transfer the organization's ownership. The current owner will remain as an admin.
             </p>
             <div className="flex justify-end gap-3 pt-4">
               <button
                 onClick={() => setShowConfirmation(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
               >
                 Cancel
               </button>
@@ -781,27 +781,27 @@ const TransferOwnershipModal: React.FC<TransferOwnershipModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Transfer Ownership</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Transfer Ownership</h2>
         </div>
         <div className="p-6 space-y-4">
-          <div className="bg-gray-50 rounded-lg p-4">
-            <p className="text-sm text-gray-600">Organization</p>
-            <p className="font-medium text-gray-900">{organization.organization_name}</p>
+          <div className="bg-gray-50 dark:bg-slate-700 rounded-lg p-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400">Organization</p>
+            <p className="font-medium text-gray-900 dark:text-white">{organization.organization_name}</p>
           </div>
-          <div className="bg-blue-50 rounded-lg p-4">
-            <p className="text-sm text-blue-600">Current Owner</p>
-            <p className="font-medium text-gray-900">{currentOwner?.full_name || 'Unknown'}</p>
+          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+            <p className="text-sm text-blue-600 dark:text-blue-400">Current Owner</p>
+            <p className="font-medium text-gray-900 dark:text-white">{currentOwner?.full_name || 'Unknown'}</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Transfer ownership to:
             </label>
             <select
               value={selectedNewOwner || ''}
               onChange={(e) => setSelectedNewOwner(e.target.value ? parseInt(e.target.value) : null)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">Select admin...</option>
               {eligibleAdmins.map((admin) => (
@@ -814,7 +814,7 @@ const TransferOwnershipModal: React.FC<TransferOwnershipModalProps> = ({
           <div className="flex justify-end gap-3 pt-4">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               Cancel
             </button>
@@ -854,13 +854,13 @@ const InviteAdminModal: React.FC<InviteAdminModalProps> = ({ onClose, onSubmit }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Invite Admin</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Invite Admin</h2>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Admin Email *
             </label>
             <input
@@ -868,17 +868,17 @@ const InviteAdminModal: React.FC<InviteAdminModalProps> = ({ onClose, onSubmit }
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-sm text-blue-800 dark:text-blue-400">
             <p>The invited admin will receive an email with setup instructions to complete their registration.</p>
           </div>
           <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               Cancel
             </button>
@@ -906,22 +906,22 @@ interface PromoteEmployeeModalProps {
 const PromoteEmployeeModal: React.FC<PromoteEmployeeModalProps> = ({ employee, onClose, onSubmit }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Promote Employee to Admin</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Promote Employee to Admin</h2>
         </div>
         <div className="p-6 space-y-4">
-          <div className="bg-gray-50 rounded-lg p-4">
-            <p className="font-medium text-gray-900">{employee.full_name}</p>
-            <p className="text-sm text-gray-600">{employee.email}</p>
+          <div className="bg-gray-50 dark:bg-slate-700 rounded-lg p-4">
+            <p className="font-medium text-gray-900 dark:text-white">{employee.full_name}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{employee.email}</p>
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             This will promote the employee to admin role, giving them administrative privileges.
           </p>
           <div className="flex justify-end gap-3 pt-4">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               Cancel
             </button>

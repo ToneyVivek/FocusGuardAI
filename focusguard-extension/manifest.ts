@@ -17,9 +17,19 @@ const manifest: ManifestV3Export = {
 
   options_page: "options.html",
 
-  permissions: ["storage", "tabs", "idle", "alarms"],
+  permissions: ["storage", "tabs", "idle", "alarms", "notifications"],
 
   host_permissions: ["http://localhost:8000/*"],
+
+  externally_connectable: {
+    matches: ["http://localhost:5173/*"],
+  },
+
+  icons: {
+    "16": "favicon.svg",
+    "48": "favicon.svg",
+    "128": "favicon.svg",
+  },
 };
 
 export default manifest;

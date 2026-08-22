@@ -145,12 +145,25 @@ class SessionQueueService {
   /**
    * Remove specific sessions from queue by their IDs
    * This is more precise than removeUploadedSessions as it only removes items that were successfully uploaded
+   * NOTE: Sessions are only removed if they are older than 60 minutes to preserve recent activity for alert evaluation
    */
   async removeUploadedSessionsByIds(ids: string[]): Promise<void> {
     return this.withWriteLock(async () => {
       try {
         const queue = await this.getQueue();
-        const filteredQueue = queue.filter(item => !ids.includes(item.id));
+        const now = Date.now();
+        const RETENTION_MS = 60 * 60 * 1000; // Keep sessions for 60 minutes after upload
+
+        // Only remove sessions that are both uploaded AND older than retention period
+        const filteredQueue = queue.filter(item => {
+          if (!ids.includes(item.id)) {
+            // Not in the removal list, keep it
+            return true;
+          }
+          // In removal list - only remove if older than retention period
+          const age = now - item.timestamp;
+          return age >= RETENTION_MS;
+        });
 
         await storageService.set(SESSION_QUEUE_KEY, filteredQueue);
       } catch (error) {

@@ -8,4 +8,13 @@ export default defineConfig({
     react(),
     crx({ manifest }),
   ],
+  build: {
+    rollupOptions: {
+      input: {
+        alert: "./alert.html",
+        options: "./options.html",
+        index: "./index.html",
+      },
+    },
+  },
 });

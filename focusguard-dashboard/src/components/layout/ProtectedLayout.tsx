@@ -9,7 +9,7 @@ import { Navbar } from './Navbar';
 
 export const ProtectedLayout: React.FC = () => {
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-gray-50 dark:bg-dark-bg">
       {/* Sidebar - Fixed position */}
       <Sidebar />
       

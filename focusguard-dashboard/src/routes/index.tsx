@@ -16,7 +16,6 @@ import { OrganizationDashboardPage } from '../pages/OrganizationDashboard';
 import { OrganizationReportsPage } from '../pages/OrganizationReports';
 import { EmployeeProfilePage } from '../pages/EmployeeProfile';
 import { ProfilePage } from '../pages/Profile';
-import { SettingsPage } from '../pages/Settings';
 import { NotFoundPage } from '../pages/NotFound';
 import { SuperAdminDashboardPage } from '../pages/SuperAdmin/Dashboard';
 import { SuperAdminOrganizationsPage } from '../pages/SuperAdmin/Organizations';
@@ -141,10 +140,6 @@ export const router = createBrowserRouter([
       {
         path: 'profile',
         element: <ProfilePage />,
-      },
-      {
-        path: 'settings',
-        element: <SettingsPage />,
       },
       {
         path: 'super-admin/dashboard',

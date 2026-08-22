@@ -213,7 +213,7 @@ def get_timeline_query(
         user_id: Optional user ID for user-specific queries
         start_date: Optional start date filter
         end_date: Optional end date filter
-        limit: Maximum number of records to return
+        limit: Maximum number of records to return (only applied if no date range specified)
         
     Returns:
         List of BrowserActivity objects
@@ -224,9 +224,15 @@ def get_timeline_query(
         query = query.filter(BrowserActivity.user_id == user_id)
     
     query = apply_date_filter(query, BrowserActivity, start_date, end_date, "session_start_time")
-    query = query.order_by(BrowserActivity.session_start_time.desc()).limit(limit).all()
     
-    return query
+    # Only apply limit if no date range is specified
+    # When a date range is provided, we need all records in that range for accurate aggregation
+    if not start_date and not end_date:
+        query = query.order_by(BrowserActivity.session_start_time.desc()).limit(limit)
+    else:
+        query = query.order_by(BrowserActivity.session_start_time.asc())
+    
+    return query.all()
 
 
 def get_activity_events_count_query(
@@ -314,7 +320,7 @@ def get_trends_query(
     user_id: Optional[int] = None,
     start_date: Optional[date] = None,
     end_date: Optional[date] = None
-) -> List[Tuple[date, int, int]]:
+) -> List[Tuple[date, int, int, int]]:
     """
     Get trends data grouped by date.
     
@@ -326,7 +332,7 @@ def get_trends_query(
         end_date: Optional end date filter
         
     Returns:
-        List of (date, productive_time, total_active_time) tuples
+        List of (date, productive_time, total_active_time, idle_time) tuples
     """
     productive_time = func.sum(
         case(
@@ -337,16 +343,139 @@ def get_trends_query(
     
     total_active_time = func.sum(BrowserActivity.duration_seconds)
     
-    query = db.query(
+    # Get browser activity by date
+    browser_query = db.query(
         func.date(BrowserActivity.session_start_time).label("date"),
         productive_time.label("productive_time"),
         total_active_time.label("total_active_time")
     ).filter(BrowserActivity.organization_id == organization_id)
     
     if user_id:
-        query = query.filter(BrowserActivity.user_id == user_id)
+        browser_query = browser_query.filter(BrowserActivity.user_id == user_id)
     
-    query = apply_date_filter(query, BrowserActivity, start_date, end_date, "session_start_time")
-    query = query.group_by(func.date(BrowserActivity.session_start_time)).order_by("date").all()
+    browser_query = apply_date_filter(browser_query, BrowserActivity, start_date, end_date, "session_start_time")
+    browser_query = browser_query.group_by(func.date(BrowserActivity.session_start_time)).all()
     
-    return query
+    # Get idle time by date
+    idle_query = db.query(
+        func.date(IdleSession.idle_start_time).label("date"),
+        func.sum(IdleSession.duration_seconds).label("idle_time")
+    ).filter(IdleSession.organization_id == organization_id)
+    
+    if user_id:
+        idle_query = idle_query.filter(IdleSession.user_id == user_id)
+    
+    idle_query = apply_date_filter(idle_query, IdleSession, start_date, end_date, "idle_start_time")
+    idle_query = idle_query.group_by(func.date(IdleSession.idle_start_time)).all()
+    
+    # Merge results into a dictionary by date
+    trends_data = {}
+    
+    for row in browser_query:
+        trends_data[row.date] = {
+            'productive_time': row.productive_time or 0,
+            'total_active_time': row.total_active_time or 0,
+            'idle_time': 0
+        }
+    
+    for row in idle_query:
+        if row.date not in trends_data:
+            trends_data[row.date] = {
+                'productive_time': 0,
+                'total_active_time': 0,
+                'idle_time': 0
+            }
+        trends_data[row.date]['idle_time'] = row.idle_time or 0
+    
+    # Convert to sorted list of tuples
+    result = [
+        (date_obj, data['productive_time'], data['total_active_time'], data['idle_time'])
+        for date_obj, data in sorted(trends_data.items())
+    ]
+    
+    return result
+
+
+def get_hourly_analytics_query(
+    db: Session,
+    organization_id: int,
+    user_id: Optional[int] = None,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None
+) -> List[Tuple[int, int, int, int]]:
+    """
+    Get analytics data grouped by hour of the day.
+    
+    Args:
+        db: Database session
+        organization_id: Organization ID
+        user_id: Optional user ID for user-specific queries
+        start_date: Optional start date filter
+        end_date: Optional end date filter
+        
+    Returns:
+        List of (hour, active_time_seconds, productive_time_seconds, idle_time_seconds) tuples
+        Hour is 0-23 representing the hour of the day
+    """
+    # Get browser activity by hour
+    productive_time = func.sum(
+        case(
+            (BrowserActivity.productivity_classification == ProductivityClassification.PRODUCTIVE, BrowserActivity.duration_seconds),
+            else_=0
+        )
+    )
+    
+    active_time = func.sum(BrowserActivity.duration_seconds)
+    
+    browser_query = db.query(
+        func.extract('hour', BrowserActivity.session_start_time).label("hour"),
+        active_time.label("active_time"),
+        productive_time.label("productive_time")
+    ).filter(BrowserActivity.organization_id == organization_id)
+    
+    if user_id:
+        browser_query = browser_query.filter(BrowserActivity.user_id == user_id)
+    
+    browser_query = apply_date_filter(browser_query, BrowserActivity, start_date, end_date, "session_start_time")
+    browser_query = browser_query.group_by(func.extract('hour', BrowserActivity.session_start_time)).all()
+    
+    # Get idle time by hour
+    idle_query = db.query(
+        func.extract('hour', IdleSession.idle_start_time).label("hour"),
+        func.sum(IdleSession.duration_seconds).label("idle_time")
+    ).filter(IdleSession.organization_id == organization_id)
+    
+    if user_id:
+        idle_query = idle_query.filter(IdleSession.user_id == user_id)
+    
+    idle_query = apply_date_filter(idle_query, IdleSession, start_date, end_date, "idle_start_time")
+    idle_query = idle_query.group_by(func.extract('hour', IdleSession.idle_start_time)).all()
+    
+    # Merge results into a dictionary by hour
+    hourly_data = {}
+    
+    for row in browser_query:
+        hour = int(row.hour) if row.hour is not None else 0
+        hourly_data[hour] = {
+            'active_time': row.active_time or 0,
+            'productive_time': row.productive_time or 0,
+            'idle_time': 0
+        }
+    
+    for row in idle_query:
+        hour = int(row.hour) if row.hour is not None else 0
+        if hour not in hourly_data:
+            hourly_data[hour] = {
+                'active_time': 0,
+                'productive_time': 0,
+                'idle_time': 0
+            }
+        hourly_data[hour]['idle_time'] = row.idle_time or 0
+    
+    # Convert to sorted list of tuples
+    result = [
+        (hour, data['active_time'], data['productive_time'], data['idle_time'])
+        for hour, data in sorted(hourly_data.items())
+    ]
+    
+    return result

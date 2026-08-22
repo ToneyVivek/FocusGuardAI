@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
-import { getDateRangeParams } from '../../utils/dateUtils';
+import { getDateRangeParams, formatDateForDisplay } from '../../utils/dateUtils';
 
 export type DateRange = 'today' | 'yesterday' | 'last7days' | 'last30days' | 'thisMonth' | 'custom';
 
@@ -33,6 +33,12 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     { value: 'thisMonth' as DateRange, label: 'This Month' },
     { value: 'custom' as DateRange, label: 'Custom Range' },
   ];
+
+  // Get formatted date range display
+  const { start_date, end_date } = getDateRangeParams(value, customStartDate, customEndDate);
+  const dateRangeDisplay = start_date && end_date && value === 'custom'
+    ? `${formatDateForDisplay(start_date)} → ${formatDateForDisplay(end_date)}`
+    : null;
 
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
@@ -81,6 +87,9 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             />
             <Calendar size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" aria-hidden="true" />
           </div>
+          {dateRangeDisplay && (
+            <span className="text-sm text-gray-600 font-medium">{dateRangeDisplay}</span>
+          )}
         </div>
       )}
     </div>

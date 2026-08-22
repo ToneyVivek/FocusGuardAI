@@ -86,9 +86,12 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db
 
 
 @router.get("/me", response_model=UserResponse)
-def read_users_me(current_user: User = Depends(get_current_user)):
+def read_users_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Retrieves the profile of the currently authenticated user."""
-    return current_user
+    # Eager load organization relationship
+    from sqlalchemy.orm import joinedload
+    user_with_org = db.query(User).options(joinedload(User.organization)).filter(User.id == current_user.id).first()
+    return user_with_org
 
 
 @router.post("/complete-setup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)

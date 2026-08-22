@@ -30,11 +30,26 @@ const CATEGORY_COLORS: Record<string, string> = {
   OTHER: '#94a3b8',
 };
 
+const CATEGORY_HOVER_COLORS: Record<string, string> = {
+  DEVELOPMENT: '#60a5fa',
+  EDUCATION: '#4ade80',
+  AI_TOOL: '#a78bfa',
+  ENTERTAINMENT: '#f87171',
+  SEARCH_ENGINE: '#fb923c',
+  COMMUNICATION: '#22d3ee',
+  NEWS: '#818cf8',
+  SOCIAL_MEDIA: '#f472b6',
+  SHOPPING: '#fbbf24',
+  PRODUCTIVITY: '#34d399',
+  OTHER: '#cbd5e1',
+};
+
 export const CategoryBreakdownChart: React.FC<CategoryBreakdownChartProps> = ({
   dateRange,
   customStartDate,
   customEndDate,
 }) => {
+  const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
   const { start_date, end_date } = getDateRangeParams(dateRange, customStartDate, customEndDate);
 
   const { data: categories, isLoading, error } = useQuery({
@@ -64,34 +79,39 @@ export const CategoryBreakdownChart: React.FC<CategoryBreakdownChartProps> = ({
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
+      const index = chartData.findIndex(item => item.name === data.name);
+      if (index !== -1) {
+        setHoveredIndex(index);
+      }
       return (
-        <div className="bg-white p-3 rounded-lg shadow-lg border border-gray-200">
-          <p className="font-medium text-gray-900">{data.name}</p>
-          <p className="text-sm text-gray-600">Duration: {formatTime(data.duration)}</p>
-          <p className="text-sm text-gray-600">Percentage: {Math.round(data.percentage)}%</p>
-          <p className="text-sm text-gray-600">Sessions: {data.sessions}</p>
+        <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+          <p className="font-medium text-gray-900 dark:text-white">{data.name}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Duration: {formatTime(data.duration)}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Percentage: {Math.round(data.percentage)}%</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Sessions: {data.sessions}</p>
         </div>
       );
     }
+    setHoveredIndex(null);
     return null;
   };
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Category Breakdown</h2>
-        <div className="h-64 animate-pulse bg-gray-100 rounded-lg"></div>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Category Breakdown</h2>
+        <div className="h-64 animate-pulse bg-gray-100 dark:bg-gray-700 rounded-lg"></div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Category Breakdown</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Category Breakdown</h2>
         <div className="text-center py-12">
-          <AlertCircle size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 mb-4">Unable to load category data</p>
+          <AlertCircle size={48} className="text-gray-300 dark:text-gray-500 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400 mb-4">Unable to load category data</p>
           <button
             onClick={() => window.location.reload()}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -105,19 +125,19 @@ export const CategoryBreakdownChart: React.FC<CategoryBreakdownChartProps> = ({
 
   if (!categories || chartData.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Category Breakdown</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Category Breakdown</h2>
         <div className="text-center py-12">
-          <Folder size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500">No category data available for the selected period</p>
+          <Folder size={48} className="text-gray-300 dark:text-gray-500 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400">No category data available for the selected period</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Category Breakdown</h2>
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Category Breakdown</h2>
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={chartData} layout="vertical" role="img" aria-label="Category breakdown horizontal bar chart">
           <XAxis type="number" tickFormatter={(value) => formatTime(value)} />
@@ -125,7 +145,10 @@ export const CategoryBreakdownChart: React.FC<CategoryBreakdownChartProps> = ({
           <Tooltip content={<CustomTooltip />} />
           <Bar dataKey="duration" radius={[0, 4, 4, 0]}>
             {chartData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={entry.color} />
+              <Cell 
+                key={`cell-${index}`} 
+                fill={hoveredIndex === index ? CATEGORY_HOVER_COLORS[entry.name] || CATEGORY_HOVER_COLORS.OTHER : entry.color} 
+              />
             ))}
           </Bar>
         </BarChart>

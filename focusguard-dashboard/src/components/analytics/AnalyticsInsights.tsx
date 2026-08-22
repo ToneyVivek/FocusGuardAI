@@ -165,32 +165,32 @@ export const AnalyticsInsights: React.FC<AnalyticsInsightsProps> = ({
 
   if (insights.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Insights</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Insights</h2>
         <div className="text-center py-12">
-          <Lightbulb size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500">Not enough data to generate insights</p>
+          <Lightbulb size={48} className="text-gray-300 dark:text-gray-500 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400">Not enough data to generate insights</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Insights</h2>
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Insights</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {insights.map((insight, index) => (
           <div
             key={index}
-            className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+            className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
           >
-            <div className={`p-2 rounded-lg bg-white ${insight.color}`}>
+            <div className={`p-2 rounded-lg bg-white dark:bg-gray-800 ${insight.color}`}>
               {insight.icon}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-gray-500 mb-1">{insight.title}</p>
-              <p className="text-sm font-semibold text-gray-900 truncate">{insight.value}</p>
-              <p className="text-xs text-gray-600 truncate">{insight.description}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{insight.title}</p>
+              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{insight.value}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 truncate">{insight.description}</p>
             </div>
           </div>
         ))}

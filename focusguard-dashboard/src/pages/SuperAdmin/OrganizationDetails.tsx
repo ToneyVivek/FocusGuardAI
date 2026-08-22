@@ -105,11 +105,11 @@ export const SuperAdminOrganizationDetailsPage: React.FC = () => {
 
   if (error || !organization) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p className="text-red-800">{error || 'Organization not found'}</p>
+      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+        <p className="text-red-800 dark:text-red-400">{error || 'Organization not found'}</p>
         <button
           onClick={() => navigate('/super-admin/organizations')}
-          className="mt-2 text-red-600 hover:text-red-800 underline"
+          className="mt-2 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline"
         >
           Back to Organizations
         </button>
@@ -119,10 +119,10 @@ export const SuperAdminOrganizationDetailsPage: React.FC = () => {
 
   const getStatusColor = (status: OrganizationStatus) => {
     const colors = {
-      ACTIVE: 'bg-green-100 text-green-800 border-green-200',
-      PENDING: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-      SUSPENDED: 'bg-red-100 text-red-800 border-red-200',
-      ARCHIVED: 'bg-gray-100 text-gray-800 border-gray-200',
+      ACTIVE: 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/40 dark:text-green-300 dark:border-green-800',
+      PENDING: 'bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-300 dark:border-yellow-800',
+      SUSPENDED: 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800',
+      ARCHIVED: 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600',
     };
     return colors[status];
   };
@@ -133,15 +133,15 @@ export const SuperAdminOrganizationDetailsPage: React.FC = () => {
       <div className="mb-6">
         <button
           onClick={() => navigate('/super-admin/organizations')}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
+          className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-4"
         >
           <ArrowLeft size={20} />
           Back to Organizations
         </button>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{organization.organization_name}</h1>
-            <p className="text-gray-600 mt-1">{organization.industry || 'No industry specified'}</p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{organization.organization_name}</h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">{organization.industry || 'No industry specified'}</p>
           </div>
           <div className="flex items-center gap-3">
             <span className={`px-3 py-1 text-sm font-medium rounded-full border ${getStatusColor(organization.status)}`}>
@@ -149,9 +149,9 @@ export const SuperAdminOrganizationDetailsPage: React.FC = () => {
             </span>
             <button
               onClick={() => setShowStatusModal(true)}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-slate-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
             >
-              <Edit size={16} />
+              <Edit size={16} className="text-gray-600 dark:text-gray-300" />
               Change Status
             </button>
           </div>
@@ -159,7 +159,7 @@ export const SuperAdminOrganizationDetailsPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 mb-6">
+      <div className="border-b border-gray-200 dark:border-slate-700 mb-6">
         <nav className="flex gap-4">
           {(['overview', 'admins', 'employees'] as Tab[]).map((tab) => (
             <button
@@ -167,8 +167,8 @@ export const SuperAdminOrganizationDetailsPage: React.FC = () => {
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-2 border-b-2 font-medium transition-colors ${
                 activeTab === tab
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
+                  ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                  : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -250,8 +250,8 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ organization, admins, employe
   return (
     <div className="space-y-6">
       {/* Organization Info */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Organization Information</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Organization Information</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <InfoItem icon={<Building2 size={18} />} label="Name" value={organization.organization_name} />
           <InfoItem icon={<MapPin size={18} />} label="Address" value={organization.address || '-'} />
@@ -260,23 +260,23 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ organization, admins, employe
         </div>
         
         {/* Owner Information */}
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <h3 className="text-md font-semibold text-gray-900 mb-3">Owner</h3>
+        <div className="mt-6 pt-6 border-t border-gray-200 dark:border-slate-700">
+          <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">Owner</h3>
           {organization.owner_admin_name ? (
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-gray-50 dark:bg-slate-700 rounded-lg p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-full">
-                  <Shield size={20} className="text-blue-600" />
+                <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-full">
+                  <Shield size={20} className="text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900">{organization.owner_admin_name}</p>
-                  <p className="text-sm text-gray-600">{organization.owner_admin_email}</p>
+                  <p className="font-medium text-gray-900 dark:text-white">{organization.owner_admin_name}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{organization.owner_admin_email}</p>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <p className="text-sm text-yellow-800">No owner assigned</p>
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+              <p className="text-sm text-yellow-800 dark:text-yellow-400">No owner assigned</p>
             </div>
           )}
         </div>
@@ -285,13 +285,13 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ organization, admins, employe
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <StatCard
-          icon={<UserCheck size={24} className="text-blue-600" />}
+          icon={<UserCheck size={24} className="text-blue-600 dark:text-blue-400" />}
           title="Admins"
           value={admins.length}
           color="blue"
         />
         <StatCard
-          icon={<Users size={24} className="text-green-600" />}
+          icon={<Users size={24} className="text-green-600 dark:text-green-400" />}
           title="Employees"
           value={employees.length}
           color="green"
@@ -299,24 +299,24 @@ const OverviewTab: React.FC<OverviewTabProps> = ({ organization, admins, employe
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <button onClick={onInviteAdmin} className="flex flex-col items-center gap-2 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors border border-gray-200">
+          <button onClick={onInviteAdmin} className="flex flex-col items-center gap-2 p-4 bg-gray-50 dark:bg-slate-700 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-600 transition-colors border border-gray-200 dark:border-slate-600">
             <Mail size={20} />
-            <span className="text-sm font-medium text-gray-700">Invite Admin</span>
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Invite Admin</span>
           </button>
-          <button onClick={onViewAdmins} className="flex flex-col items-center gap-2 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors border border-gray-200">
+          <button onClick={onViewAdmins} className="flex flex-col items-center gap-2 p-4 bg-gray-50 dark:bg-slate-700 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-600 transition-colors border border-gray-200 dark:border-slate-600">
             <Users size={20} />
-            <span className="text-sm font-medium text-gray-700">View Admins</span>
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">View Admins</span>
           </button>
-          <button onClick={onViewEmployees} className="flex flex-col items-center gap-2 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors border border-gray-200">
+          <button onClick={onViewEmployees} className="flex flex-col items-center gap-2 p-4 bg-gray-50 dark:bg-slate-700 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-600 transition-colors border border-gray-200 dark:border-slate-600">
             <Shield size={20} />
-            <span className="text-sm font-medium text-gray-700">View Employees</span>
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">View Employees</span>
           </button>
-          <button onClick={onChangeStatus} className="flex flex-col items-center gap-2 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors border border-gray-200">
+          <button onClick={onChangeStatus} className="flex flex-col items-center gap-2 p-4 bg-gray-50 dark:bg-slate-700 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-600 transition-colors border border-gray-200 dark:border-slate-600">
             <Edit size={20} />
-            <span className="text-sm font-medium text-gray-700">Change Status</span>
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Change Status</span>
           </button>
         </div>
       </div>
@@ -339,7 +339,7 @@ const AdminsTab: React.FC<AdminsTabProps> = ({ admins, organizationId: _orgId, o
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">Admins ({admins.length})</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Admins ({admins.length})</h2>
         <button
           onClick={onInvite}
           className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -350,43 +350,43 @@ const AdminsTab: React.FC<AdminsTabProps> = ({ admins, organizationId: _orgId, o
       </div>
 
       {admins.length > 0 ? (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Name
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Email
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Created
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-200 dark:divide-slate-700">
               {admins.map((admin) => (
-                <tr key={admin.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={admin.id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                     {admin.full_name}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
                     {admin.email}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${
                       admin.is_active
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800'
+                        ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                        : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
                     }`}>
                       {admin.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
                     {new Date(admin.created_at).toLocaleDateString()}
                   </td>
                 </tr>
@@ -402,12 +402,12 @@ const AdminsTab: React.FC<AdminsTabProps> = ({ admins, organizationId: _orgId, o
           />
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center text-gray-500">
-          <UserCheck size={48} className="mx-auto mb-4 text-gray-300" />
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-8 text-center text-gray-500 dark:text-gray-400">
+          <UserCheck size={48} className="mx-auto mb-4 text-gray-300 dark:text-gray-600" />
           <p>No admins found</p>
           <button
             onClick={onInvite}
-            className="mt-4 text-blue-600 hover:text-blue-800 underline"
+            className="mt-4 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
           >
             Invite the first admin
           </button>
@@ -431,56 +431,56 @@ interface EmployeesTabProps {
 const EmployeesTab: React.FC<EmployeesTabProps> = ({ employees, organizationId: _orgId, onPromote, onRefresh: _refresh, currentPage, totalPages, onPageChange }) => {
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-gray-900">Employees ({employees.length})</h2>
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Employees ({employees.length})</h2>
 
       {employees.length > 0 ? (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-gray-50 dark:bg-slate-700 border-b border-gray-200 dark:border-slate-600">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Name
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Email
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Created
                 </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-gray-200 dark:divide-slate-700">
               {employees.map((employee) => (
-                <tr key={employee.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <tr key={employee.id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                     {employee.full_name}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
                     {employee.email}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${
                       employee.is_active
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-red-100 text-red-800'
+                        ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                        : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
                     }`}>
                       {employee.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
                     {new Date(employee.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     {employee.role === 'EMPLOYEE' && (
                       <button
                         onClick={() => onPromote(employee.id)}
-                        className="text-blue-600 hover:text-blue-900"
+                        className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
                       >
                         Promote to Admin
                       </button>
@@ -499,22 +499,20 @@ const EmployeesTab: React.FC<EmployeesTabProps> = ({ employees, organizationId: 
           />
         </div>
       ) : (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center text-gray-500">
-          <Users size={48} className="mx-auto mb-4 text-gray-300" />
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-8 text-center text-gray-500 dark:text-gray-400">
+          <Users size={48} className="mx-auto mb-4 text-gray-300 dark:text-gray-600" />
           <p>No employees found</p>
         </div>
       )}
     </div>
   );
 };
-
-// Helper Components
 const InfoItem: React.FC<{ icon: React.ReactNode; label: string; value: string }> = ({ icon, label, value }) => (
   <div className="flex items-center gap-3">
-    <div className="text-gray-400">{icon}</div>
+    <div className="text-gray-400 dark:text-gray-500">{icon}</div>
     <div>
-      <p className="text-sm text-gray-500">{label}</p>
-      <p className="text-sm font-medium text-gray-900">{value}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
+      <p className="text-sm font-medium text-gray-900 dark:text-white">{value}</p>
     </div>
   </div>
 );
@@ -531,11 +529,11 @@ const StatCard: React.FC<{ icon: React.ReactNode; title: string; value: number; 
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+    <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-gray-600 text-sm">{title}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
+          <p className="text-gray-600 dark:text-gray-400 text-sm">{title}</p>
+          <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{value}</p>
         </div>
         <div className={`p-3 rounded-lg ${colorClasses[color as keyof typeof colorClasses]}`}>
           {icon}
@@ -576,18 +574,18 @@ const InviteAdminModal: React.FC<InviteAdminModalProps> = ({ organizationId, onC
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Invite Admin</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Invite Admin</h2>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-800 text-sm">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 text-red-800 dark:text-red-400 text-sm">
               {error}
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Admin Email *
             </label>
             <input
@@ -595,17 +593,17 @@ const InviteAdminModal: React.FC<InviteAdminModalProps> = ({ organizationId, onC
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-sm text-blue-800 dark:text-blue-400">
             <p>The invited admin will receive an email with setup instructions to complete their registration.</p>
           </div>
           <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               Cancel
             </button>
@@ -653,32 +651,32 @@ const StatusChangeModal: React.FC<StatusChangeModalProps> = ({ currentStatus, on
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Change Organization Status</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="p-6 border-b border-gray-200 dark:border-slate-700">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Change Organization Status</h2>
         </div>
         <div className="p-6 space-y-4">
-          <p className="text-sm text-gray-600">Current status: <span className="font-medium">{currentStatus}</span></p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Current status: <span className="font-medium dark:text-white">{currentStatus}</span></p>
           <div className="space-y-2">
             {statuses.map((status) => (
               <button
                 key={status}
                 onClick={() => handleStatusClick(status)}
                 disabled={status === currentStatus}
-                className="w-full px-4 py-3 text-left border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+                className="w-full px-4 py-3 text-left border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-white rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white dark:disabled:hover:bg-slate-700"
               >
                 {status}
               </button>
             ))}
           </div>
           {selectedStatus === 'ARCHIVED' && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 text-sm text-yellow-800 dark:text-yellow-400">
               <p className="font-medium mb-2">Archive Organization?</p>
               <p>This will archive the organization. Historical data will be preserved, but the organization will no longer be active.</p>
               <div className="flex justify-end gap-3 mt-4">
                 <button
                   onClick={() => setSelectedStatus(null)}
-                  className="px-3 py-1 border border-yellow-300 rounded hover:bg-yellow-100"
+                  className="px-3 py-1 border border-yellow-300 dark:border-yellow-700 rounded hover:bg-yellow-100 dark:hover:bg-yellow-900/30"
                 >
                   Cancel
                 </button>
@@ -692,14 +690,14 @@ const StatusChangeModal: React.FC<StatusChangeModalProps> = ({ currentStatus, on
             </div>
           )}
           {currentStatus === 'ARCHIVED' && selectedStatus !== 'ARCHIVED' && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 text-sm text-yellow-800 dark:text-yellow-400">
               <p>This organization is archived. You can reactivate it by changing the status to ACTIVE.</p>
             </div>
           )}
           <div className="flex justify-end gap-3 pt-4">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
             >
               Cancel
             </button>

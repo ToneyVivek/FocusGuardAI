@@ -5,11 +5,12 @@
 
 import { logger } from '../utils/logger';
 import { idleQueueService } from './idleQueue';
-import { sessionService } from './session';
 import { storageService } from './storage';
+import { IDLE_CONFIG, ALERT_CONFIG } from '../config';
+import { alertStateService } from './alertStateService';
+import { sessionService } from './session';
 import { syncService } from './sync';
 import { STORAGE_KEYS } from '../constants';
-import { IDLE_CONFIG } from '../config';
 import type { IdleSession, CurrentIdleState } from '../types/idle';
 import type { User } from '../types/auth';
 
@@ -92,6 +93,16 @@ class IdleService {
       };
 
       logger.info('[IDLE] Idle started');
+
+      // Persist idleStartTime to alertStateService for service worker restart resilience
+      const alertState = await alertStateService.getState();
+      alertState.longInactivity.idleStartTime = startTime;
+      await alertStateService.saveState(alertState);
+
+      // Schedule one-shot alarm for long inactivity
+      chrome.alarms.create('focusguard-long-inactivity', {
+        delayInMinutes: ALERT_CONFIG.longInactivityMinutes,
+      });
     } catch (error) {
       logger.error('[IDLE SERVICE] Failed to start idle period', error);
     }
@@ -158,6 +169,9 @@ class IdleService {
       };
 
       logger.info('[IDLE] Idle ended');
+
+      // Clear long inactivity alarm if user becomes active
+      chrome.alarms.clear('focusguard-long-inactivity');
 
       // Resume browsing session with current active tab
       await this.resumeBrowsingSession();

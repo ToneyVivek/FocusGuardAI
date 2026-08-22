@@ -9,6 +9,7 @@ export interface User {
   full_name: string;
   role: 'SUPER_ADMIN' | 'ADMIN' | 'EMPLOYEE';
   organization_id: number | null;
+  organization?: Organization;
   is_active: boolean;
   created_at: string;
   updated_at: string;

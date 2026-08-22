@@ -148,16 +148,16 @@ export const AIChat: React.FC<{
   }, [conversation.length]);
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col h-[600px]">
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 flex flex-col h-[600px]">
       {/* Header */}
-      <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+      <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Bot className="text-blue-600" size={20} />
-          <h2 className="font-semibold text-gray-900">AI Productivity Coach</h2>
+          <Bot className="text-blue-600 dark:text-blue-400" size={20} />
+          <h2 className="font-semibold text-gray-900 dark:text-white">AI Productivity Coach</h2>
         </div>
         <button
           onClick={handleClearConversation}
-          className="text-gray-400 hover:text-red-600 transition-colors"
+          className="text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors"
           title="Clear conversation"
         >
           <Trash2 size={18} />
@@ -172,9 +172,9 @@ export const AIChat: React.FC<{
       >
         {conversation.length === 0 ? (
           <div className="text-center py-12">
-            <Bot size={48} className="text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500 mb-2">Ask me anything about your productivity</p>
-            <p className="text-sm text-gray-400">
+            <Bot size={48} className="text-gray-300 dark:text-gray-600 mx-auto mb-4" />
+            <p className="text-gray-500 dark:text-gray-400 mb-2">Ask me anything about your productivity</p>
+            <p className="text-sm text-gray-400 dark:text-gray-500">
               "How productive was I today?" or "What are my top distractions?"
             </p>
           </div>
@@ -187,22 +187,22 @@ export const AIChat: React.FC<{
               }`}
             >
               {msg.role === 'assistant' && (
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Bot size={16} className="text-blue-600" />
+                <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Bot size={16} className="text-blue-600 dark:text-blue-400" />
                 </div>
               )}
               <div
                 className={`max-w-[70%] rounded-lg p-3 ${
                   msg.role === 'user'
                     ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-900'
+                    : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white'
                 }`}
               >
                 {msg.error ? (
                   <div className="flex items-start gap-2">
-                    <AlertCircle size={16} className="text-red-600 flex-shrink-0 mt-0.5" />
+                    <AlertCircle size={16} className="text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-sm text-gray-900 mb-2">⚠ Unable to generate a response.</p>
+                      <p className="text-sm text-gray-900 dark:text-white mb-2">⚠ Unable to generate a response.</p>
                       <div className="flex gap-2">
                         <button
                           onClick={handleRetry}
@@ -212,7 +212,7 @@ export const AIChat: React.FC<{
                         </button>
                         <button
                           onClick={handleDismissError}
-                          className="text-xs px-3 py-1.5 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition-colors"
+                          className="text-xs px-3 py-1.5 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors"
                         >
                           Dismiss
                         </button>
@@ -294,8 +294,8 @@ export const AIChat: React.FC<{
                 )}
               </div>
               {msg.role === 'user' && (
-                <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
-                  <User size={16} className="text-gray-600" />
+                <div className="w-8 h-8 bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center flex-shrink-0">
+                  <User size={16} className="text-gray-600 dark:text-gray-300" />
                 </div>
               )}
             </div>
@@ -304,13 +304,13 @@ export const AIChat: React.FC<{
 
         {chatMutation.isPending && (
           <div className="flex gap-3 justify-start">
-            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-              <Bot size={16} className="text-blue-600" />
+            <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center flex-shrink-0">
+              <Bot size={16} className="text-blue-600 dark:text-blue-400" />
             </div>
-            <div className="bg-gray-100 rounded-lg p-3">
+            <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
               <div className="flex items-center gap-2">
-                <Loader2 size={16} className="text-blue-600 animate-spin" />
-                <span className="text-sm text-gray-600">🧠 Looking at your analytics...</span>
+                <Loader2 size={16} className="text-blue-600 dark:text-blue-400 animate-spin" />
+                <span className="text-sm text-gray-600 dark:text-gray-400">🧠 Looking at your analytics...</span>
               </div>
             </div>
           </div>
@@ -318,14 +318,14 @@ export const AIChat: React.FC<{
 
         {/* Suggested Questions */}
         {suggestedQuestions.length > 0 && !chatMutation.isPending && (
-          <div className="pt-4 border-t border-gray-100">
-            <p className="text-xs text-gray-500 mb-2">Suggested questions:</p>
+          <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Suggested questions:</p>
             <div className="flex flex-wrap gap-2">
               {suggestedQuestions.map((question, index) => (
                 <button
                   key={index}
                   onClick={() => handleSuggestedQuestion(question)}
-                  className="text-xs px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full hover:bg-blue-100 transition-colors"
+                  className="text-xs px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors"
                 >
                   {question}
                 </button>
@@ -337,14 +337,14 @@ export const AIChat: React.FC<{
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSubmit} className="p-4 border-t border-gray-100">
+      <form onSubmit={handleSubmit} className="p-4 border-t border-gray-200 dark:border-gray-700">
         <div className="flex gap-2">
           <input
             type="text"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Type your message..."
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             disabled={chatMutation.isPending}
           />
           <button
@@ -365,15 +365,15 @@ export const AIChat: React.FC<{
       {/* Clear Conversation Confirmation Dialog */}
       {showClearConfirm && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4 shadow-lg">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Clear Conversation?</h3>
-            <p className="text-sm text-gray-600 mb-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-sm w-full mx-4 shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Clear Conversation?</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               This will permanently remove your conversation history. This action cannot be undone.
             </p>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowClearConfirm(false)}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
               >
                 Cancel
               </button>

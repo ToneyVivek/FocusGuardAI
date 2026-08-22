@@ -84,4 +84,11 @@ export const organizationService = {
     const response = await axios.post<Invitation>(`/admin/invitations/${invitationId}/resend`);
     return response.data;
   },
+
+  /**
+   * Delete invitation
+   */
+  deleteInvitation: async (invitationId: number): Promise<void> => {
+    await axios.delete(`/admin/invitations/${invitationId}`);
+  },
 };

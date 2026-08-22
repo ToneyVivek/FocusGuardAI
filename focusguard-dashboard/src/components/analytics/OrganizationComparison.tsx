@@ -62,45 +62,45 @@ export const OrganizationComparison: React.FC<OrganizationComparisonProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Organization Comparison</h2>
-        <div className="h-32 animate-pulse bg-gray-100 rounded-lg"></div>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Organization Comparison</h2>
+        <div className="h-32 animate-pulse bg-gray-100 dark:bg-gray-700 rounded-lg"></div>
       </div>
     );
   }
 
   if (!userSummary || !orgSummary) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Organization Comparison</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Organization Comparison</h2>
         <div className="text-center py-8">
-          <AlertCircle size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500">Unable to load comparison data</p>
+          <AlertCircle size={48} className="text-gray-300 dark:text-gray-500 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400">Unable to load comparison data</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Organization Comparison</h2>
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Organization Comparison</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Productive Time Comparison */}
         <div className="text-center">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <TrendingUp size={20} className="text-green-600" />
-            <p className="text-sm text-gray-600">Productive Time</p>
+            <TrendingUp size={20} className="text-green-600 dark:text-green-400" />
+            <p className="text-sm text-gray-600 dark:text-gray-400">Productive Time</p>
           </div>
           <div className="space-y-2">
             <div>
-              <p className="text-2xl font-bold text-gray-900">{formatTime(userProductiveTime)}</p>
-              <p className="text-xs text-gray-500">Your Time</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">{formatTime(userProductiveTime)}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Your Time</p>
             </div>
-            <div className="border-t border-gray-200 pt-2">
-              <p className="text-lg font-semibold text-gray-700">{formatTime(avgOrgProductiveTime)}</p>
-              <p className="text-xs text-gray-500">Avg per Employee</p>
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-2">
+              <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">{formatTime(avgOrgProductiveTime)}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Avg per Employee</p>
             </div>
-            <div className={`text-sm font-medium ${userProductiveTime >= avgOrgProductiveTime ? 'text-green-600' : 'text-red-600'}`}>
+            <div className={`text-sm font-medium ${userProductiveTime >= avgOrgProductiveTime ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
               {userProductiveTime >= avgOrgProductiveTime ? 'Above average' : 'Below average'}
             </div>
           </div>
@@ -109,17 +109,17 @@ export const OrganizationComparison: React.FC<OrganizationComparisonProps> = ({
         {/* Organization Size */}
         <div className="text-center">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <Users size={20} className="text-blue-600" />
-            <p className="text-sm text-gray-600">Organization Size</p>
+            <Users size={20} className="text-blue-600 dark:text-blue-400" />
+            <p className="text-sm text-gray-600 dark:text-gray-400">Organization Size</p>
           </div>
           <div className="space-y-2">
             <div>
-              <p className="text-2xl font-bold text-gray-900">{orgEmployeeCount}</p>
-              <p className="text-xs text-gray-500">Total Employees</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">{orgEmployeeCount}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Total Employees</p>
             </div>
-            <div className="border-t border-gray-200 pt-2">
-              <p className="text-lg font-semibold text-gray-700">Active</p>
-              <p className="text-xs text-gray-500">Status</p>
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-2">
+              <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">Active</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Status</p>
             </div>
           </div>
         </div>

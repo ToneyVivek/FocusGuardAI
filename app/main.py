@@ -17,7 +17,8 @@ from app.middleware.errors import (
     validation_error_handler,
 )
 from app.middleware.rate_limit import limiter, custom_rate_limit_exceeded_handler
-from app.routes import admin, analytics, auth, organization, super_admin, organization_requests as org_requests
+from app.routes import admin, analytics, auth, organization, super_admin, organization_requests as org_requests, password_reset, notifications
+from app.routers import analytics_v2
 from app.ai.routes import router as ai_router
 
 # Initialize centralized logging
@@ -52,9 +53,12 @@ api_v1_router.include_router(auth.router)
 api_v1_router.include_router(organization.router)
 api_v1_router.include_router(admin.router)
 api_v1_router.include_router(analytics.router)
+api_v1_router.include_router(analytics_v2.router)
 api_v1_router.include_router(ai_router)
 api_v1_router.include_router(super_admin.router)
 api_v1_router.include_router(org_requests.router)
+api_v1_router.include_router(password_reset.router)
+api_v1_router.include_router(notifications.router)
 
 app.include_router(api_v1_router)
 

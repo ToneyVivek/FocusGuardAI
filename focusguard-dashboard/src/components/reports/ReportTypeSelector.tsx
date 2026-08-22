@@ -1,11 +1,11 @@
 /**
  * ReportTypeSelector Component
- * Selects report type (Daily, Weekly, Monthly, Custom)
+ * Selects report type (Daily, Weekly, Monthly)
  */
 import React from 'react';
 import { getReportDateRange } from '../../utils/dateUtils';
 
-export type ReportType = 'daily' | 'weekly' | 'monthly' | 'custom';
+export type ReportType = 'daily' | 'weekly' | 'monthly';
 
 interface ReportTypeSelectorProps {
   value: ReportType;
@@ -17,7 +17,6 @@ export const ReportTypeSelector: React.FC<ReportTypeSelectorProps> = ({ value, o
     { value: 'daily' as ReportType, label: 'Daily' },
     { value: 'weekly' as ReportType, label: 'Weekly' },
     { value: 'monthly' as ReportType, label: 'Monthly' },
-    { value: 'custom' as ReportType, label: 'Custom Range' },
   ];
 
   return (
@@ -29,7 +28,7 @@ export const ReportTypeSelector: React.FC<ReportTypeSelectorProps> = ({ value, o
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             value === type.value
               ? 'bg-blue-600 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
           }`}
           aria-label={`Select ${type.label} report`}
         >

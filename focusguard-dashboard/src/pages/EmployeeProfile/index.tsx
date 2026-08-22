@@ -23,10 +23,6 @@ import {
 } from 'lucide-react';
 
 interface EmployeeProfileData extends User {
-  organization?: {
-    id: number;
-    name: string;
-  };
   last_activity?: string | null;
 }
 

@@ -3,7 +3,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.models.models import UserRole, OrganizationStatus, OrganizationRequestStatus
+from app.models.models import UserRole, OrganizationStatus, OrganizationRequestStatus, PasswordResetRequestStatus, NotificationType
 
 
 # ----------------- Pagination Schemas -----------------
@@ -285,6 +285,110 @@ class InvitationValidationResponse(BaseModel):
     role: UserRole
     organization_name: str
     expires_at: datetime
+
+
+# ----------------- Password Reset Schemas -----------------
+class PasswordResetRequestCreate(BaseModel):
+    """Request schema for creating a password reset request."""
+    pass  # No additional fields needed, user is authenticated
+
+
+class PasswordResetUserResponse(BaseModel):
+    """Nested user info for password reset requests."""
+    id: int
+    full_name: Optional[str] = None
+    email: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PasswordResetReviewerResponse(BaseModel):
+    """Nested reviewer info for password reset requests."""
+    id: int
+    full_name: Optional[str] = None
+    email: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PasswordResetRequestResponse(BaseModel):
+    """Response schema for password reset request."""
+    id: int
+    user_id: int
+    organization_id: int
+    status: PasswordResetRequestStatus
+    requested_at: datetime
+    reviewed_at: Optional[datetime] = None
+    reviewed_by: Optional[int] = None
+    approved_at: Optional[datetime] = None
+    expires_at: Optional[datetime] = None
+    rejection_reason: Optional[str] = None
+    next_allowed_at: Optional[datetime] = None
+    user: Optional[PasswordResetUserResponse] = None
+    reviewer: Optional[PasswordResetReviewerResponse] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PasswordResetApprove(BaseModel):
+    """Schema for approving a password reset request."""
+    pass  # No additional fields needed
+
+
+class PasswordResetReject(BaseModel):
+    """Schema for rejecting a password reset request."""
+    reason: Optional[str] = Field(None, max_length=500, description="Reason for rejection")
+
+
+class PasswordResetChange(BaseModel):
+    """Schema for changing password after approval."""
+    new_password: str = Field(..., min_length=8, description="New password must be at least 8 characters long")
+    confirm_password: str = Field(..., min_length=8, description="Confirm new password")
+
+
+class PasswordResetRequestListResponse(BaseModel):
+    """Response schema for password reset request list."""
+    items: list[PasswordResetRequestResponse]
+    total: int
+    page: int
+    limit: int
+    total_pages: int
+
+
+# ----------------- Notification Schemas -----------------
+class NotificationResponse(BaseModel):
+    """Response schema for notification."""
+    id: int
+    user_id: int
+    organization_id: Optional[int] = None
+    type: NotificationType
+    title: str
+    message: str
+    reference_id: Optional[int] = None
+    reference_type: Optional[str] = None
+    is_read: bool
+    read_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class NotificationListResponse(BaseModel):
+    """Response schema for notification list."""
+    items: list[NotificationResponse]
+    total: int
+    unread_count: int
+
+
+class NotificationMarkRead(BaseModel):
+    """Schema for marking a notification as read."""
+    pass  # No additional fields needed
+
+
+class NotificationMarkAllRead(BaseModel):
+    """Schema for marking all notifications as read."""
+    pass  # No additional fields needed
 
 
 # ----------------- Organization Request Schemas -----------------

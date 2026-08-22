@@ -27,6 +27,24 @@ class OrganizationRequestStatus(str, enum.Enum):
     REJECTED = "REJECTED"
 
 
+class PasswordResetRequestStatus(str, enum.Enum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    USED = "USED"
+    EXPIRED = "EXPIRED"
+
+
+class NotificationType(str, enum.Enum):
+    """Types of notifications in the system."""
+    PASSWORD_RESET_REQUEST = "PASSWORD_RESET_REQUEST"
+    PASSWORD_RESET_APPROVED = "PASSWORD_RESET_APPROVED"
+    PASSWORD_RESET_REJECTED = "PASSWORD_RESET_REJECTED"
+    ORGANIZATION_INVITATION = "ORGANIZATION_INVITATION"
+    INVITATION_ACCEPTED = "INVITATION_ACCEPTED"
+    PRODUCTIVITY_INSIGHT = "PRODUCTIVITY_INSIGHT"
+
+
 class WebsiteCategory(str, enum.Enum):
     """Centralized website categorization system."""
     DEVELOPMENT = "DEVELOPMENT"
@@ -313,4 +331,91 @@ class AIConversation(Base, TimestampMixin):
 
     __table_args__ = (
         Index("idx_ai_conversations_user_last_message", "user_id", "last_message_at"),
+    )
+
+
+class PasswordResetRequest(Base, TimestampMixin):
+    """
+    Password reset request workflow for employees.
+    
+    Employees request password resets, which must be approved by their organization admin.
+    Multi-tenant security: requests are scoped to organization.
+    """
+    __tablename__ = "password_reset_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    organization_id = Column(
+        Integer,
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    status = Column(SQLEnum(PasswordResetRequestStatus), default=PasswordResetRequestStatus.PENDING, nullable=False, index=True)
+    requested_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    reset_token_hash = Column(String(64), nullable=True, unique=True, index=True)  # SHA-256 hash of reset token
+    rejection_reason = Column(Text, nullable=True)  # Reason for rejection
+    next_allowed_at = Column(DateTime(timezone=True), nullable=True)  # When next request is allowed after rejection
+
+    user = relationship("User", foreign_keys=[user_id])
+    organization = relationship("Organization")
+    reviewer = relationship("User", foreign_keys=[reviewed_by])
+
+    __table_args__ = (
+        # Index for efficient lookup of pending requests by organization
+        Index("idx_password_reset_org_pending", "organization_id", "status"),
+        # Index for efficient lookup of user's active requests
+        Index("idx_password_reset_user_status", "user_id", "status"),
+    )
+
+
+class Notification(Base, TimestampMixin):
+    """
+    Notification system for user and admin alerts.
+    
+    Multi-tenant security: notifications are scoped to user and organization.
+    Reference system allows linking notifications to related entities.
+    """
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    organization_id = Column(
+        Integer,
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    type = Column(SQLEnum(NotificationType), nullable=False, index=True)
+    title = Column(String(255), nullable=False)
+    message = Column(Text, nullable=False)
+    reference_id = Column(Integer, nullable=True, index=True)  # ID of related entity
+    reference_type = Column(String(100), nullable=True, index=True)  # Type of related entity
+    is_read = Column(Boolean, default=False, nullable=False, index=True)
+    read_at = Column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("User", backref="notifications")
+    organization = relationship("Organization")
+
+    __table_args__ = (
+        # Index for efficient lookup of user's unread notifications
+        Index("idx_notifications_user_unread", "user_id", "is_read"),
+        # Index for efficient lookup of organization notifications
+        Index("idx_notifications_org_type", "organization_id", "type"),
+        # Index for reference lookups
+        Index("idx_notifications_reference", "reference_type", "reference_id"),
     )

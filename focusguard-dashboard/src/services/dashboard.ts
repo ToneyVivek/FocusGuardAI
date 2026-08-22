@@ -23,7 +23,28 @@ export const dashboardService = {
     if (endDate) params.append('end_date', endDate);
 
     const response = await axios.get<UserSummaryResponseV2>(
-      `/analytics/me/v2/summary${params.toString() ? `?${params.toString()}` : ''}`
+      `/analytics/v2/me/summary${params.toString() ? `?${params.toString()}` : ''}`
+    );
+    return response.data;
+  },
+
+  /**
+   * Get today's analytics summary for Employee Dashboard
+   */
+  getTodaySummary: async (): Promise<UserSummaryResponseV2> => {
+    const response = await axios.get<UserSummaryResponseV2>('/analytics/v2/me/today');
+    return response.data;
+  },
+
+  /**
+   * Get hourly analytics for the Hourly Productivity Trend chart
+   */
+  getHourlyAnalytics: async (targetDate?: string): Promise<any> => {
+    const params = new URLSearchParams();
+    if (targetDate) params.append('target_date', targetDate);
+
+    const response = await axios.get(
+      `/analytics/v2/me/hourly${params.toString() ? `?${params.toString()}` : ''}`
     );
     return response.data;
   },
@@ -37,7 +58,7 @@ export const dashboardService = {
     if (endDate) params.append('end_date', endDate);
 
     const response = await axios.get<OrganizationSummaryResponseV2>(
-      `/analytics/org/v2/summary${params.toString() ? `?${params.toString()}` : ''}`
+      `/analytics/v2/org/summary${params.toString() ? `?${params.toString()}` : ''}`
     );
     return response.data;
   },
@@ -51,7 +72,7 @@ export const dashboardService = {
     if (endDate) params.append('end_date', endDate);
 
     const response = await axios.get<ProductivityBreakdown>(
-      `/analytics/me/v2/productivity${params.toString() ? `?${params.toString()}` : ''}`
+      `/analytics/v2/me/productivity${params.toString() ? `?${params.toString()}` : ''}`
     );
     return response.data;
   },
@@ -66,7 +87,7 @@ export const dashboardService = {
     if (endDate) params.append('end_date', endDate);
 
     const response = await axios.get<DomainBreakdown>(
-      `/analytics/me/v2/domains${params.toString() ? `?${params.toString()}` : ''}`
+      `/analytics/v2/me/domains${params.toString() ? `?${params.toString()}` : ''}`
     );
     return response.data;
   },
@@ -81,7 +102,7 @@ export const dashboardService = {
     if (endDate) params.append('end_date', endDate);
 
     const response = await axios.get<Timeline>(
-      `/analytics/me/v2/timeline${params.toString() ? `?${params.toString()}` : ''}`
+      `/analytics/v2/me/timeline${params.toString() ? `?${params.toString()}` : ''}`
     );
     return response.data;
   },
@@ -95,7 +116,40 @@ export const dashboardService = {
     if (endDate) params.append('end_date', endDate);
 
     const response = await axios.get<CategoryBreakdown>(
-      `/analytics/me/v2/categories${params.toString() ? `?${params.toString()}` : ''}`
+      `/analytics/v2/me/categories${params.toString() ? `?${params.toString()}` : ''}`
+    );
+    return response.data;
+  },
+
+  /**
+   * Get user-level daily trends for a date range
+   */
+  getUserTrends: async (
+    startDate?: string,
+    endDate?: string,
+    includePrevious?: boolean
+  ): Promise<{ 
+    daily_data: Array<{ 
+      date: string; 
+      productive_time: number; 
+      total_active_time: number; 
+      productivity_score: number;
+      focus_score: number;
+      idle_time: number;
+    }>;
+    previous_week_data?: Record<number, {
+      productivity_score: number;
+      focus_score: number;
+      idle_time: number;
+    }>;
+  }> => {
+    const params = new URLSearchParams();
+    if (startDate) params.append('start_date', startDate);
+    if (endDate) params.append('end_date', endDate);
+    if (includePrevious) params.append('include_previous', 'true');
+
+    const response = await axios.get(
+      `/analytics/v2/me/trends${params.toString() ? `?${params.toString()}` : ''}`
     );
     return response.data;
   },

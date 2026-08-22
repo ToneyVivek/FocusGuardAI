@@ -82,17 +82,17 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Timeline</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Timeline</h2>
         <div className="space-y-4">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="animate-pulse flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
-              <div className="w-8 h-8 bg-gray-200 rounded"></div>
+            <div key={i} className="animate-pulse flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="w-8 h-8 bg-gray-200 dark:bg-gray-600 rounded"></div>
               <div className="flex-1 space-y-2">
-                <div className="h-4 bg-gray-200 rounded w-1/3"></div>
-                <div className="h-3 bg-gray-200 rounded w-1/4"></div>
+                <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-1/3"></div>
+                <div className="h-3 bg-gray-200 dark:bg-gray-600 rounded w-1/4"></div>
               </div>
-              <div className="h-4 bg-gray-200 rounded w-16"></div>
+              <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-16"></div>
             </div>
           ))}
         </div>
@@ -102,11 +102,11 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
 
   if (error) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Timeline</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Timeline</h2>
         <div className="text-center py-12">
-          <AlertCircle size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 mb-4">Unable to load timeline data</p>
+          <AlertCircle size={48} className="text-gray-300 dark:text-gray-500 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400 mb-4">Unable to load timeline data</p>
           <button
             onClick={() => window.location.reload()}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -120,37 +120,37 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
 
   if (items.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Timeline</h2>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Timeline</h2>
         <div className="text-center py-12">
-          <Clock size={48} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500">No browsing history found for the selected period</p>
+          <Clock size={48} className="text-gray-300 dark:text-gray-500 mx-auto mb-4" />
+          <p className="text-gray-500 dark:text-gray-400">No browsing history found for the selected period</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Timeline</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Timeline</h2>
         <div className="flex items-center gap-2">
           <button
             onClick={handlePreviousPage}
             disabled={currentPage === 1}
-            className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label="Previous page"
             aria-disabled={currentPage === 1}
           >
             <ChevronLeft size={20} />
           </button>
-          <span className="text-sm text-gray-600" aria-live="polite">
+          <span className="text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
             Page {currentPage} of {totalPages}
           </span>
           <button
             onClick={handleNextPage}
             disabled={currentPage === totalPages}
-            className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label="Next page"
             aria-disabled={currentPage === totalPages}
           >
@@ -163,7 +163,7 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
         {currentItems.map((item) => (
           <div
             key={item.session_id}
-            className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
             <div className="relative shrink-0">
               {item.website_domain ? (
@@ -177,14 +177,14 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
                   }}
                 />
               ) : null}
-              <Globe size={32} className="text-gray-400 hidden" />
+              <Globe size={32} className="text-gray-400 dark:text-gray-500 hidden" />
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">
+              <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                 {item.website_domain || 'Unknown'}
               </p>
-              <p className="text-xs text-gray-500 truncate">
+              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                 {item.category || 'Uncategorized'}
               </p>
             </div>
@@ -200,8 +200,8 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
             </div>
 
             <div className="text-right shrink-0">
-              <p className="text-sm text-gray-600">{formatDuration(item.duration_seconds)}</p>
-              <p className="text-xs text-gray-500">{formatTime(item.start_time)}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{formatDuration(item.duration_seconds)}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{formatTime(item.start_time)}</p>
             </div>
           </div>
         ))}
