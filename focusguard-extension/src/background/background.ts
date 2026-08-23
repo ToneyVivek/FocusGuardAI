@@ -179,10 +179,14 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   } else if (alarm.name === 'focusguard-alert-evaluation') {
     await evaluateAndTriggerAlerts();
   } else if (alarm.name === 'focusguard-long-inactivity') {
+    console.log('[WELCOME BACK DEBUG] Long inactivity alarm fired');
+
     // Check if user is still idle
     const currentIdleState = idleService.getCurrentState();
+    console.log('[WELCOME BACK DEBUG] Current idle state:', currentIdleState.state);
 
     if (currentIdleState.state === 'active') {
+      console.log('[WELCOME BACK DEBUG] User is active - alarm ignored');
       return;
     }
 
@@ -191,21 +195,30 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     const idleStartTime = alertState.longInactivity.idleStartTime || currentIdleState.startTime;
 
     if (!idleStartTime) {
+      console.log('[WELCOME BACK DEBUG] No idleStartTime found - alarm ignored');
       return;
     }
 
     const now = Date.now();
     const idleDurationSeconds = Math.floor((now - idleStartTime) / 1000);
-    const thresholdSeconds = 10 * 60; // 10 minutes
+    const thresholdSeconds = ALERT_CONFIG.longInactivityMinutes * 60;
+
+    console.log('[WELCOME BACK DEBUG] Idle duration:', idleDurationSeconds, 'seconds, threshold:', thresholdSeconds, 'seconds');
 
     if (idleDurationSeconds < thresholdSeconds) {
+      console.log('[WELCOME BACK DEBUG] Idle duration below threshold - alarm ignored');
       return;
     }
 
     // Check if already triggered (state protection)
     if (alertState.longInactivity.isActive) {
+      console.log('[WELCOME BACK DEBUG] longInactivity already active - alarm ignored');
       return;
     }
+
+    // NOW set longInactivity.isActive = true - user has officially entered LONG_INACTIVITY state
+    console.log('[WELCOME BACK DEBUG] Setting longInactivity.isActive = true - user now in LONG_INACTIVITY state');
+    await alertStateService.startLongInactivity();
 
     // Trigger the long inactivity alert
     try {

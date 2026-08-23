@@ -5,6 +5,8 @@
 
 import { activityQueueService } from '../services/activityQueue';
 import { sessionService } from '../services/session';
+import { alertStateService } from '../services/alertStateService';
+import { idleService } from '../services/idle';
 import type { LifecycleActivity } from '../types/browser';
 
 /**
@@ -63,7 +65,22 @@ export async function handleBrowserShutdown(): Promise<void> {
 /**
  * Handle extension startup event
  */
-export function handleExtensionStartup(): void {
+export async function handleExtensionStartup(): Promise<void> {
+  console.log('[WELCOME BACK DEBUG] Extension startup - checking for false positive prevention');
+
+  // Check current idle state to prevent false Welcome Back on service worker restart
+  const currentIdleState = idleService.getCurrentState();
+  console.log('[WELCOME BACK DEBUG] Current idle state on startup:', currentIdleState.state);
+
+  // If user is currently active, ensure longInactivity state is not incorrectly set
+  if (currentIdleState.state === 'active') {
+    const alertState = await alertStateService.getState();
+    if (alertState.longInactivity.isActive) {
+      console.log('[WELCOME BACK DEBUG] User is active but longInactivity.isActive=true - resetting to prevent false Welcome Back');
+      await alertStateService.endLongInactivity();
+    }
+  }
+
   // Create lifecycle activity record
   const activity: LifecycleActivity = {
     id: generateActivityId(),

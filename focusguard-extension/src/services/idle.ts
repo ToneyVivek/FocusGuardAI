@@ -92,17 +92,24 @@ class IdleService {
         startTime,
       };
 
+      console.log('[WELCOME BACK DEBUG] IDLE STARTED - startTime:', new Date(startTime).toISOString());
+
       logger.info('[IDLE] Idle started');
 
       // Persist idleStartTime to alertStateService for service worker restart resilience
       const alertState = await alertStateService.getState();
       alertState.longInactivity.idleStartTime = startTime;
+      // DO NOT set isActive = true yet - only after threshold is reached
       await alertStateService.saveState(alertState);
+
+      console.log('[WELCOME BACK DEBUG] idleStartTime persisted, longInactivity.isActive remains:', alertState.longInactivity.isActive);
 
       // Schedule one-shot alarm for long inactivity
       chrome.alarms.create('focusguard-long-inactivity', {
         delayInMinutes: ALERT_CONFIG.longInactivityMinutes,
       });
+
+      console.log('[WELCOME BACK DEBUG] Long inactivity alarm scheduled for', ALERT_CONFIG.longInactivityMinutes, 'minutes');
     } catch (error) {
       logger.error('[IDLE SERVICE] Failed to start idle period', error);
     }
@@ -123,8 +130,11 @@ class IdleService {
         endTime
       );
 
+      console.log('[WELCOME BACK DEBUG] IDLE ENDING - duration:', durationMinutes, 'minutes');
+
       // Validate idle duration against minimum threshold
       if (durationSeconds < IDLE_CONFIG.MIN_DURATION_SECONDS) {
+        console.log('[WELCOME BACK DEBUG] Idle session discarded - too short (<', IDLE_CONFIG.MIN_DURATION_SECONDS, 's)');
         logger.warn(
           `[IDLE] Idle session discarded (<${IDLE_CONFIG.MIN_DURATION_SECONDS}s)`
         );
@@ -168,10 +178,14 @@ class IdleService {
         startTime: null,
       };
 
+      console.log('[WELCOME BACK DEBUG] USER BECAME ACTIVE - state set to active');
+
       logger.info('[IDLE] Idle ended');
 
       // Clear long inactivity alarm if user becomes active
       chrome.alarms.clear('focusguard-long-inactivity');
+
+      console.log('[WELCOME BACK DEBUG] Long inactivity alarm cleared');
 
       // Resume browsing session with current active tab
       await this.resumeBrowsingSession();

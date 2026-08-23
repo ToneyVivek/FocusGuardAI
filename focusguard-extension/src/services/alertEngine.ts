@@ -124,7 +124,7 @@ class AlertEngine {
     }
 
     // Check for welcome back (resuming from long inactivity)
-    const welcomeBackResult = await this.evaluateWelcomeBack(activities);
+    const welcomeBackResult = await this.evaluateWelcomeBack();
     if (welcomeBackResult.shouldTrigger) {
       welcomeBackResult.todaySummary = todayProductivitySummary;
       console.log('[ALERT ENGINE] Welcome back result with today\'s summary:', todayProductivitySummary);
@@ -488,57 +488,38 @@ class AlertEngine {
    * Evaluate welcome back condition
    * Trigger when: User was in long inactivity state and now has meaningful activity
    */
-  private async evaluateWelcomeBack(
-    activities: Array<{
-      type: 'activity' | 'idle';
-      session_start_time: number;
-      session_end_time: number;
-      duration_seconds: number;
-      productivity_classification?: 'PRODUCTIVE' | 'NON_PRODUCTIVE' | 'NEUTRAL';
-    }>
-  ): Promise<AlertResult> {
+  private async evaluateWelcomeBack(): Promise<AlertResult> {
     const state = await alertStateService.getState();
+    const currentIdleState = idleService.getCurrentState();
 
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: welcome_back');
-    console.log('threshold: long inactivity state active');
-    console.log('actual:', state.longInactivity.isActive ? 'active' : 'inactive');
-    console.log('thresholdMet:', state.longInactivity.isActive);
-    console.log('stateAllowed:', state.longInactivity.isActive);
+    console.log('[WELCOME BACK DEBUG] longInactivity.isActive:', state.longInactivity.isActive);
+    console.log('[WELCOME BACK DEBUG] currentIdleState.state:', currentIdleState.state);
+    console.log('[WELCOME BACK DEBUG] currentIdleState.startTime:', currentIdleState.startTime);
+    console.log('[WELCOME BACK DEBUG] state.longInactivity.idleStartTime:', state.longInactivity.idleStartTime);
 
-    // Only trigger if we were in long inactivity state
+    // Only trigger if we were in long inactivity state AND user is now active
     if (!state.longInactivity.isActive) {
+      console.log('[WELCOME BACK DEBUG] NOT triggered - longInactivity not active');
       return { type: 'welcome_back', shouldTrigger: false };
     }
 
-    const now = Date.now();
-    const thresholdStart = now - 5 * 60 * 1000; // Last 5 minutes
-
-    // Check for recent active (non-idle) activity
-    const recentActiveActivity = activities.find((a) => {
-      if (a.type !== 'activity') return false;
-      return a.session_start_time >= thresholdStart && a.session_start_time <= now;
-    });
-
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: welcome_back');
-    console.log('threshold: recent activity in last 5 min');
-    console.log('actual:', recentActiveActivity ? 'activity detected' : 'no activity');
-    console.log('thresholdMet:', !!recentActiveActivity);
-
-    if (recentActiveActivity) {
-      // User has resumed activity - end inactivity state
-      await alertStateService.endLongInactivity();
-      console.log('[DEV ALERT TRIGGERED]');
-      console.log('type: welcome_back');
-      console.log('data:', {});
-      return {
-        type: 'welcome_back',
-        shouldTrigger: true,
-      };
+    if (currentIdleState.state !== 'active') {
+      console.log('[WELCOME BACK DEBUG] NOT triggered - user still idle');
+      return { type: 'welcome_back', shouldTrigger: false };
     }
 
-    return { type: 'welcome_back', shouldTrigger: false };
+    // User was in long inactivity and is now active - trigger Welcome Back exactly once
+    console.log('[WELCOME BACK DEBUG] TRIGGERED - longInactivity → ACTIVE transition detected');
+    await alertStateService.endLongInactivity();
+    console.log('[WELCOME BACK DEBUG] longInactivity state reset to prevent duplicates');
+
+    console.log('[DEV ALERT TRIGGERED]');
+    console.log('type: welcome_back');
+    console.log('data:', {});
+    return {
+      type: 'welcome_back',
+      shouldTrigger: true,
+    };
   }
 }
 
