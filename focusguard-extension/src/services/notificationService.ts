@@ -156,18 +156,12 @@ class NotificationService {
    * Show a productivity alert window
    */
   async showAlert(alertType: ProductivityAlertType, data?: AlertData, todaySummary?: ProductivitySummary | null): Promise<void> {
-    console.log('[POPUP DATA TRACE] notificationService.showAlert called');
-    console.log('[POPUP DATA TRACE] alert type:', alertType);
-    console.log('[POPUP DATA TRACE] alertData received:', JSON.stringify(data, null, 2));
-    console.log('[POPUP DATA TRACE] todaySummary received:', JSON.stringify(todaySummary, null, 2));
-
     // Merge todaySummary into data for backward compatibility with popup
     // AlertWindow expects productivitySummary field
     const finalData = data ? { ...data, productivitySummary: todaySummary } : { productivitySummary: todaySummary };
-    console.log('[POPUP DATA TRACE] final payload:', JSON.stringify(finalData, null, 2));
 
     if (!todaySummary) {
-      console.log('[POPUP API] Today\'s summary unavailable - popup will show "Updating..."');
+      logger.warn('[ALERT WINDOW] Today\'s summary unavailable - popup will show "Updating..."');
     }
     try {
       // Close existing alert window if open (prevent stacking)
@@ -185,16 +179,11 @@ class NotificationService {
       const preferences = await this.getPreferences();
       const position = await this.calculateWindowPosition(400, 240, preferences);
 
-      console.log('[ALERT WINDOW] Creating window');
-      console.log('position:', { left: position.left, top: position.top });
-      console.log('size:', { width: position.width, height: position.height });
-
       // Build URL with alert type and data
       const urlParams = new URLSearchParams();
       urlParams.set('type', alertType);
       if (finalData) {
         const serialized = JSON.stringify(finalData);
-        console.log('[POPUP DATA TRACE] URL payload:', serialized);
         urlParams.set('data', serialized);
       }
       const alertUrl = chrome.runtime.getURL(`alert.html?${urlParams.toString()}`);
@@ -207,7 +196,7 @@ class NotificationService {
             type: 'popup',
             width: position.width,
             height: position.height,
-            focused: true,
+            focused: false,
           },
           (createdWindow) => {
             if (chrome.runtime.lastError) {

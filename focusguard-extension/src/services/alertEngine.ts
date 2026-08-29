@@ -77,21 +77,7 @@ class AlertEngine {
     // Try to fetch today's summary from backend (authoritative source)
     let todayProductivitySummary = await analyticsService.getTodaySummary();
 
-    // Determine data source for logging
-    let dataSource: string;
-    if (!todayProductivitySummary) {
-      console.log('[POPUP DATA TRACE] data source: NULL - Backend unavailable and no valid cache');
-      dataSource = 'NULL';
-    } else {
-      // Check if it came from cache or fresh backend
-      dataSource = 'BACKEND_TODAY'; // analyticsService handles cache internally
-      console.log('[POPUP DATA TRACE] data source:', dataSource);
-    }
-
-    console.log('[POPUP DATA TRACE] productiveSeconds:', todayProductivitySummary?.productiveSeconds);
-    console.log('[POPUP DATA TRACE] nonProductiveSeconds:', todayProductivitySummary?.nonProductiveSeconds);
-    console.log('[POPUP DATA TRACE] idleSeconds:', todayProductivitySummary?.idleSeconds);
-    console.log('[POPUP DATA TRACE] focusScore:', todayProductivitySummary?.focusScore);
+    // NO LOCAL FALLBACK FOR POPUP SUMMARY - Only use backend data
 
     // NO LOCAL FALLBACK FOR POPUP SUMMARY - Only use backend data
     if (!todayProductivitySummary) {
@@ -212,13 +198,6 @@ class AlertEngine {
   ): Promise<AlertResult> {
     const cooldownAllowed = await alertStateService.canTriggerDistractionAlert();
 
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: distraction');
-    console.log('threshold: cooldown');
-    console.log('actual:', cooldownAllowed ? 'allowed' : 'blocked');
-    console.log('thresholdMet:', cooldownAllowed);
-    console.log('cooldownAllowed:', cooldownAllowed);
-
     if (!cooldownAllowed) {
       return { type: 'distraction', shouldTrigger: false };
     }
@@ -246,12 +225,6 @@ class AlertEngine {
 
     const totalActiveMinutes = totalActiveSeconds / 60;
 
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: distraction');
-    console.log(`threshold: ${ALERT_CONFIG.distractionMinActiveMinutes} min active`);
-    console.log(`actual: ${totalActiveMinutes.toFixed(1)} min active`);
-    console.log('thresholdMet:', totalActiveMinutes >= ALERT_CONFIG.distractionMinActiveMinutes);
-
     // Need at least minimum active time
     if (totalActiveMinutes < ALERT_CONFIG.distractionMinActiveMinutes) {
       return { type: 'distraction', shouldTrigger: false };
@@ -273,17 +246,9 @@ class AlertEngine {
 
     const nonProductivePercentage = (nonProductiveSeconds / totalActiveSeconds) * 100;
 
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: distraction');
-    console.log(`threshold: ${ALERT_CONFIG.distractionNonProductivePercentage}% non-productive`);
-    console.log(`actual: ${nonProductivePercentage.toFixed(1)}% non-productive`);
-    console.log('thresholdMet:', nonProductivePercentage >= ALERT_CONFIG.distractionNonProductivePercentage);
-
     // Trigger if non-productive >= threshold
     if (nonProductivePercentage >= ALERT_CONFIG.distractionNonProductivePercentage) {
       await alertStateService.triggerDistractionAlert();
-      console.log('[DEV ALERT TRIGGERED]');
-      console.log('type: distraction');
       return {
         type: 'distraction',
         shouldTrigger: true,
@@ -307,13 +272,6 @@ class AlertEngine {
     }>
   ): Promise<AlertResult> {
     const cooldownAllowed = await alertStateService.canTriggerBreakReminder();
-
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: break_reminder');
-    console.log('threshold: cooldown');
-    console.log('actual:', cooldownAllowed ? 'allowed' : 'blocked');
-    console.log('thresholdMet:', cooldownAllowed);
-    console.log('cooldownAllowed:', cooldownAllowed);
 
     if (!cooldownAllowed) {
       return { type: 'break_reminder', shouldTrigger: false };
@@ -343,12 +301,6 @@ class AlertEngine {
     }
 
     const productiveMinutes = productiveSeconds / 60;
-
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: break_reminder');
-    console.log(`threshold: ${ALERT_CONFIG.breakProductiveMinutes} min productive`);
-    console.log(`actual: ${productiveMinutes.toFixed(1)} min productive`);
-    console.log('thresholdMet:', productiveMinutes >= ALERT_CONFIG.breakProductiveMinutes);
 
     // Check if we have threshold minutes of productive work
     if (productiveMinutes >= ALERT_CONFIG.breakProductiveMinutes) {
@@ -380,16 +332,8 @@ class AlertEngine {
         consecutiveMinutes = Math.max(consecutiveMinutes, currentStreakMinutes);
       }
 
-      console.log('[DEV ALERT DECISION]');
-      console.log('type: break_reminder');
-      console.log(`threshold: ${ALERT_CONFIG.breakProductiveMinutes} min consecutive`);
-      console.log(`actual: ${consecutiveMinutes.toFixed(1)} min consecutive`);
-      console.log('thresholdMet:', consecutiveMinutes >= ALERT_CONFIG.breakProductiveMinutes);
-
       if (consecutiveMinutes >= ALERT_CONFIG.breakProductiveMinutes) {
         await alertStateService.triggerBreakReminder();
-        console.log('[DEV ALERT TRIGGERED]');
-        console.log('type: break_reminder');
         return {
           type: 'break_reminder',
           shouldTrigger: true,
@@ -415,13 +359,6 @@ class AlertEngine {
   ): Promise<AlertResult> {
     const stateAllowed = await alertStateService.canTriggerLongInactivity();
 
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: long_inactivity');
-    console.log('threshold: state not triggered');
-    console.log('actual:', stateAllowed ? 'allowed' : 'blocked');
-    console.log('thresholdMet:', stateAllowed);
-    console.log('stateAllowed:', stateAllowed);
-
     if (!stateAllowed) {
       return { type: 'long_inactivity', shouldTrigger: false };
     }
@@ -430,26 +367,13 @@ class AlertEngine {
     const thresholdMinutes = ALERT_CONFIG.longInactivityMinutes;
     const thresholdSeconds = thresholdMinutes * 60;
 
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: long_inactivity');
-    console.log(`threshold: ${thresholdMinutes} min idle`);
-    console.log(`thresholdSeconds: ${thresholdSeconds}`);
-
     // FIRST: Check current active idle period (user is still idle)
     const currentIdleState = idleService.getCurrentState();
     if (currentIdleState.state !== 'active' && currentIdleState.startTime) {
       const idleDurationMs = now - currentIdleState.startTime;
       const idleDurationSeconds = Math.floor(idleDurationMs / 1000);
-      const idleDurationMinutes = idleDurationSeconds / 60;
-
-      console.log('[DEV ALERT DECISION]');
-      console.log('type: long_inactivity (current idle)');
-      console.log(`actual: ${idleDurationMinutes.toFixed(1)} min idle`);
-      console.log('thresholdMet:', idleDurationSeconds >= thresholdSeconds);
 
       if (idleDurationSeconds >= thresholdSeconds) {
-        console.log('[DEV ALERT TRIGGERED]');
-        console.log('type: long_inactivity');
         await alertStateService.startLongInactivity();
         return {
           type: 'long_inactivity',
@@ -466,14 +390,7 @@ class AlertEngine {
       return idleMinutes >= thresholdMinutes;
     });
 
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: long_inactivity (completed sessions)');
-    console.log(`actual: ${completedIdleSessions.length} sessions`);
-    console.log('thresholdMet:', completedIdleSessions.length > 0);
-
     if (completedIdleSessions.length > 0) {
-      console.log('[DEV ALERT TRIGGERED]');
-      console.log('type: long_inactivity');
       await alertStateService.startLongInactivity();
       return {
         type: 'long_inactivity',
@@ -486,10 +403,11 @@ class AlertEngine {
 
   /**
    * Evaluate welcome back condition
-   * Trigger when: User was in long inactivity state and now has meaningful activity
+   * DISABLED: Welcome Back now triggers only on successful login, not idle/activity transitions
+   * This method is kept for compatibility but always returns false
    */
   private async evaluateWelcomeBack(
-    activities: Array<{
+    _activities: Array<{
       type: 'activity' | 'idle';
       session_start_time: number;
       session_end_time: number;
@@ -497,47 +415,8 @@ class AlertEngine {
       productivity_classification?: 'PRODUCTIVE' | 'NON_PRODUCTIVE' | 'NEUTRAL';
     }>
   ): Promise<AlertResult> {
-    const state = await alertStateService.getState();
-
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: welcome_back');
-    console.log('threshold: long inactivity state active');
-    console.log('actual:', state.longInactivity.isActive ? 'active' : 'inactive');
-    console.log('thresholdMet:', state.longInactivity.isActive);
-    console.log('stateAllowed:', state.longInactivity.isActive);
-
-    // Only trigger if we were in long inactivity state
-    if (!state.longInactivity.isActive) {
-      return { type: 'welcome_back', shouldTrigger: false };
-    }
-
-    const now = Date.now();
-    const thresholdStart = now - 5 * 60 * 1000; // Last 5 minutes
-
-    // Check for recent active (non-idle) activity
-    const recentActiveActivity = activities.find((a) => {
-      if (a.type !== 'activity') return false;
-      return a.session_start_time >= thresholdStart && a.session_start_time <= now;
-    });
-
-    console.log('[DEV ALERT DECISION]');
-    console.log('type: welcome_back');
-    console.log('threshold: recent activity in last 5 min');
-    console.log('actual:', recentActiveActivity ? 'activity detected' : 'no activity');
-    console.log('thresholdMet:', !!recentActiveActivity);
-
-    if (recentActiveActivity) {
-      // User has resumed activity - end inactivity state
-      await alertStateService.endLongInactivity();
-      console.log('[DEV ALERT TRIGGERED]');
-      console.log('type: welcome_back');
-      console.log('data:', {});
-      return {
-        type: 'welcome_back',
-        shouldTrigger: true,
-      };
-    }
-
+    // Welcome Back is now triggered only on successful login in AuthContext
+    // This idle/activity-based trigger is disabled
     return { type: 'welcome_back', shouldTrigger: false };
   }
 }

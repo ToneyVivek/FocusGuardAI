@@ -98,6 +98,9 @@ class AuthService {
       // Save user data
       await storageService.set(STORAGE_KEYS.USER_DATA, user);
 
+      // Mark Welcome Back as shown for this login session
+      await storageService.set('focusguard_welcome_back_shown', false);
+
       logger.info('[AUTH] Login successful');
       return user;
     } catch (error) {
@@ -129,6 +132,9 @@ class AuthService {
 
       // Clear tokens and user data
       await this.clearSession();
+
+      // Reset Welcome Back flag for next login
+      await storageService.set('focusguard_welcome_back_shown', false);
 
       logger.info('[AUTH] Logged out');
     } catch (error) {

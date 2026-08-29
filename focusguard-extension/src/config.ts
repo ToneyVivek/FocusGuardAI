@@ -1,14 +1,6 @@
 /**
  * Centralized Configuration for FocusGuard Extension
- * DEVELOPMENT MODE: Values are set for testing (change for production)
  */
-
-/**
- * Environment flag
- * Set to true for development/testing with reduced thresholds
- * Set to false for production with normal thresholds
- */
-export const IS_DEVELOPMENT = false;
 
 /**
  * Application Configuration
@@ -38,18 +30,14 @@ export const IDLE_CONFIG = {
   /**
    * Idle detection threshold in seconds
    * Chrome Idle API will fire after this many seconds of inactivity
-   * DEVELOPMENT: 15 seconds for testing
-   * PRODUCTION: Change to 60 seconds
    */
-  THRESHOLD_SECONDS: 15,
+  THRESHOLD_SECONDS: 60,
 
   /**
    * Minimum idle duration in seconds to be considered valid
    * Idle sessions shorter than this will be discarded
-   * DEVELOPMENT: 15 seconds for testing
-   * PRODUCTION: Change to 60 seconds
    */
-  MIN_DURATION_SECONDS: 15,
+  MIN_DURATION_SECONDS: 60,
 } as const;
 
 /**
@@ -96,46 +84,7 @@ export const QUEUE_CONFIG = {
  * Alert Configuration
  * Productivity alert thresholds and intervals
  */
-const ALERT_CONFIG_DEVELOPMENT = {
-  /**
-   * Long inactivity threshold (minutes)
-   */
-  longInactivityMinutes: 1,
-
-  /**
-   * Distraction alert evaluation window (minutes)
-   */
-  distractionWindowMinutes: 1,
-
-  /**
-   * Distraction alert minimum active time (minutes)
-   */
-  distractionMinActiveMinutes: 0.5, // 30 seconds
-
-  /**
-   * Distraction alert non-productive percentage threshold
-   */
-  distractionNonProductivePercentage: 60,
-
-  /**
-   * Break reminder consecutive productive work threshold (minutes)
-   */
-  breakProductiveMinutes: 1,
-
-  /**
-   * Alert evaluation interval (minutes)
-   * How often to evaluate distraction and break reminder alerts
-   */
-  evaluationIntervalMinutes: 0.25, // 15 seconds
-
-  /**
-   * Cooldowns (milliseconds)
-   */
-  distractionCooldownMs: 1 * 60 * 1000, // 1 minute
-  breakCooldownMs: 1 * 60 * 1000, // 1 minute
-} as const;
-
-const ALERT_CONFIG_PRODUCTION = {
+export const ALERT_CONFIG = {
   /**
    * Long inactivity threshold (minutes)
    */
@@ -173,8 +122,3 @@ const ALERT_CONFIG_PRODUCTION = {
   distractionCooldownMs: 60 * 60 * 1000, // 60 minutes
   breakCooldownMs: 30 * 60 * 1000, // 30 minutes
 } as const;
-
-/**
- * Alert configuration based on environment
- */
-export const ALERT_CONFIG = IS_DEVELOPMENT ? ALERT_CONFIG_DEVELOPMENT : ALERT_CONFIG_PRODUCTION;

@@ -197,13 +197,46 @@ class IdleService {
   }
 
   /**
+   * Check if media is playing in active tab
+   * This prevents false idle detection when watching videos
+   */
+  private async isMediaPlayingInActiveTab(): Promise<boolean> {
+    try {
+      // Query the active tab
+      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      
+      if (!activeTab || !activeTab.id) {
+        return false;
+      }
+
+      // Send message to content script to check media state
+      const response = await chrome.tabs.sendMessage(activeTab.id, {
+        type: 'CHECK_MEDIA_STATE',
+      }).catch(() => null);
+
+      return response?.isPlaying || false;
+    } catch (error) {
+      logger.warn('[IDLE SERVICE] Failed to check media state', error);
+      return false;
+    }
+  }
+
+  /**
    * Handle idle state change from Chrome Idle API
    */
   private async handleIdleStateChange(newState: chrome.idle.IdleState): Promise<void> {
     try {
       if (newState === 'idle' || newState === 'locked') {
-        // User became idle or locked - start idle period
+        // User became idle or locked - check if media is playing before starting idle period
         if (this.currentState.state === 'active') {
+          const mediaPlaying = await this.isMediaPlayingInActiveTab();
+          
+          if (mediaPlaying) {
+            logger.info('[IDLE SERVICE] Media playing in active tab, preventing idle detection');
+            // Don't start idle period if media is playing
+            return;
+          }
+          
           await this.startIdlePeriod();
         }
         this.currentState.state = newState as 'idle' | 'locked';

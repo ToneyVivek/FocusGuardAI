@@ -22,10 +22,6 @@ const dataParam = urlParams.get('data');
 if (dataParam) {
   try {
     alertData = JSON.parse(dataParam) as AlertData;
-    console.log('[POPUP DATA TRACE] alert-main.tsx parsed alert data');
-    console.log('[POPUP DATA TRACE] alert type:', alertTypeParam);
-    console.log('[POPUP DATA TRACE] full alertData:', JSON.stringify(alertData, null, 2));
-    console.log('[POPUP DATA TRACE] productivitySummary:', JSON.stringify(alertData.productivitySummary, null, 2));
   } catch (error) {
     console.error('[ALERT WINDOW] Failed to parse alert data:', error);
   }

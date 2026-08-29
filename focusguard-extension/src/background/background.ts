@@ -18,6 +18,44 @@ import { registerLifecycleListeners, handleExtensionStartup, handleBrowserShutdo
 import { ALERT_CONFIG } from '../config';
 
 /**
+ * Handle media activity message from content script
+ */
+async function handleMediaActivityMessage(message: any, sender: chrome.runtime.MessageSender): Promise<void> {
+  try {
+    if (message.type !== 'MEDIA_ACTIVITY') {
+      return;
+    }
+
+    const isPlaying = message.isPlaying;
+    const tabId = sender.tab?.id;
+
+    if (!tabId) {
+      logger.warn('[MEDIA ACTIVITY] Message from non-tab context, ignoring');
+      return;
+    }
+
+    logger.info(`[MEDIA ACTIVITY] Tab ${tabId}: ${isPlaying ? 'PLAYING' : 'STOPPED'}`);
+
+    // Check if this is the active tab
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const isActiveTab = activeTab?.id === tabId;
+
+    if (!isActiveTab) {
+      logger.info(`[MEDIA ACTIVITY] Tab ${tabId} is not active, ignoring`);
+      return;
+    }
+
+    if (isPlaying) {
+      // Media is playing in active tab - clear long inactivity alarm
+      logger.info('[MEDIA ACTIVITY] Media playing in active tab, clearing long inactivity alarm');
+      chrome.alarms.clear('focusguard-long-inactivity');
+    }
+  } catch (error) {
+    logger.error('[MEDIA ACTIVITY] Failed to handle message', error);
+  }
+}
+
+/**
  * Initialize background service worker
  */
 function initializeBackground(): void {
@@ -26,6 +64,14 @@ function initializeBackground(): void {
     registerTabListeners();
     registerWindowListeners();
     registerLifecycleListeners();
+
+    // Handle media activity messages from content script
+    chrome.runtime.onMessage.addListener((message, sender) => {
+      handleMediaActivityMessage(message, sender).catch(error => {
+        logger.error('[BACKGROUND] Failed to handle media activity message', error);
+      });
+      return false; // Not using async response
+    });
 
     // Handle extension startup
     handleExtensionStartup();
@@ -56,11 +102,8 @@ function initializeBackground(): void {
       logger.error('[BACKGROUND] Failed to initialize notification service', error);
     });
 
-    // Initialize development message bridge (only in dev mode)
+    // Initialize development message bridge
     initializeMessageBridge();
-
-    // Initialize development test function (only in dev mode)
-    initializeDevTestFunction();
 
     // Start periodic alert evaluation using Chrome Alarms API
     startAlertEvaluation();
@@ -68,69 +111,6 @@ function initializeBackground(): void {
     logger.error('[BACKGROUND] Failed to initialize background service worker', error);
     // Don't throw - allow service worker to start even if some features fail
   }
-}
-
-/**
- * Initialize development-only test function
- * Only available for manual testing in service worker console
- */
-function initializeDevTestFunction(): void {
-  // Expose global test function for development testing
-  (globalThis as any).__focusGuardTestAlert = async (alertType: 'distraction' | 'break' | 'inactivity' | 'welcome_back'): Promise<void> => {
-    logger.info(`[DEV TEST] Manual alert trigger: ${alertType}`);
-    
-    // Map simple names to internal alert types
-    const alertTypeMap: Record<string, 'distraction' | 'break_reminder' | 'long_inactivity' | 'welcome_back'> = {
-      'distraction': 'distraction',
-      'break': 'break_reminder',
-      'inactivity': 'long_inactivity',
-      'welcome_back': 'welcome_back',
-    };
-
-    const internalAlertType = alertTypeMap[alertType];
-    if (!internalAlertType) {
-      logger.error(`[DEV TEST] Unknown alert type: ${alertType}`);
-      throw new Error(`Unknown alert type: ${alertType}. Use: distraction, break, inactivity, welcome_back`);
-    }
-
-    // DEV-ONLY SAMPLE DATA - Alert-specific message data only (no productivitySummary)
-    // TODAY'S ACTIVITY will be fetched from real backend API
-    // Duration fields removed since messages no longer display them
-    const sampleDataMap: Record<string, import('../services/notificationService').AlertData> = {
-      'distraction': {},
-      'break': {},
-      'inactivity': {},
-      'welcome_back': {},
-    };
-
-    // Fetch real today's summary from backend API
-    console.log('[POPUP TEST] Fetching real today\'s summary for dev test');
-    const { analyticsService } = await import('../services/analyticsService');
-    const todaySummary = await analyticsService.getTodaySummary();
-
-    if (!todaySummary) {
-      console.log('[POPUP TEST] Backend today\'s summary unavailable, dev test will show "Updating..."');
-    } else {
-      console.log('[POPUP DATA TRACE] todaySummary received:', JSON.stringify(todaySummary, null, 2));
-    }
-
-    // Trigger notification with alert-specific data and real today's summary
-    try {
-      console.log('[POPUP DATA TRACE] data source: DEV_TEST - Alert message from sample, TODAY\'S ACTIVITY from backend');
-      console.log('[POPUP DATA TRACE] alertData (sample):', JSON.stringify(sampleDataMap[alertType], null, 2));
-      await notificationService.showAlert(internalAlertType, sampleDataMap[alertType], todaySummary);
-      logger.info(`[DEV TEST] Alert window triggered for: ${alertType}`);
-    } catch (error) {
-      logger.error(`[DEV TEST] Alert window failed for: ${alertType}`, error);
-      throw error;
-    }
-  };
-
-  logger.info('[DEV TEST] FocusGuard alert testing enabled.');
-  logger.info('[DEV TEST] Use __focusGuardTestAlert("distraction")');
-  logger.info('[DEV TEST] Use __focusGuardTestAlert("break")');
-  logger.info('[DEV TEST] Use __focusGuardTestAlert("inactivity")');
-  logger.info('[DEV TEST] Use __focusGuardTestAlert("welcome_back")');
 }
 
 /**
@@ -157,10 +137,6 @@ async function evaluateAndTriggerAlerts(): Promise<void> {
     for (const result of alertResults) {
       if (result.shouldTrigger) {
         logger.info(`[BACKGROUND] Triggering alert: ${result.type}`);
-        console.log('[POPUP DATA TRACE] background.ts passing to notificationService');
-        console.log('[POPUP DATA TRACE] alert type:', result.type);
-        console.log('[POPUP DATA TRACE] alertData:', JSON.stringify(result.data, null, 2));
-        console.log('[POPUP DATA TRACE] todaySummary:', JSON.stringify(result.todaySummary, null, 2));
         await notificationService.showAlert(result.type, result.data, result.todaySummary);
       }
     }

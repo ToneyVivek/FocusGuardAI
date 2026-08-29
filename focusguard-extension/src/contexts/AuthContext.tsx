@@ -88,6 +88,26 @@ export function AuthProvider({ children }: AuthProviderProps) {
         loading: false,
         isAuthenticated: true,
       });
+
+      // Trigger Welcome Back notification after successful login
+      try {
+        const { notificationService } = await import('../services/notificationService');
+        const { analyticsService } = await import('../services/analyticsService');
+        
+        // Fetch today's summary for the popup
+        const todaySummary = await analyticsService.getTodaySummary();
+        
+        // Show Welcome Back alert
+        await notificationService.showAlert('welcome_back', {}, todaySummary);
+        logger.info('[AUTH] Welcome Back notification triggered after login');
+        
+        // Mark as shown for this session
+        const { storageService } = await import('../services/storage');
+        await storageService.set('focusguard_welcome_back_shown', true);
+      } catch (error) {
+        logger.error('[AUTH] Failed to trigger Welcome Back notification', error);
+        // Don't fail login if notification fails
+      }
     } catch (error) {
       setState(prev => ({ ...prev, loading: false }));
       throw error;

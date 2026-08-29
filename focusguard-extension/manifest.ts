@@ -21,6 +21,14 @@ const manifest: ManifestV3Export = {
 
   host_permissions: ["http://localhost:8000/*"],
 
+  content_scripts: [
+    {
+      matches: ["<all_urls>"],
+      js: ["src/content/mediaDetection.ts"],
+      run_at: "document_idle",
+    },
+  ],
+
   externally_connectable: {
     matches: ["http://localhost:5173/*"],
   },
