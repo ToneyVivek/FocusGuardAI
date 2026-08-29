@@ -1,13 +1,14 @@
 /**
  * Application Routes Configuration
  */
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicRoute } from './PublicRoute';
 import { ProtectedLayout } from '../components/layout/ProtectedLayout';
 import { lazy, Suspense } from 'react';
 
 // Pages
+import LandingPage from '../pages/Landing';
 import { LoginPage } from '../pages/Login';
 import { CompleteSetupPage } from '../pages/Auth/CompleteSetup';
 import { DashboardPage } from '../pages/Dashboard';
@@ -51,7 +52,7 @@ const AIPageWrapper = () => (
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <Navigate to="/dashboard" replace />,
+    element: <LandingPage />,
   },
   {
     path: '/login',
