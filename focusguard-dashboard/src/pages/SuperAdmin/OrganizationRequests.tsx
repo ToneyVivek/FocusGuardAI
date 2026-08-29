@@ -270,6 +270,11 @@ export const SuperAdminOrganizationRequestsPage: React.FC = () => {
                             </button>
                           </div>
                         )}
+                        {request.status === 'REJECTED' && request.rejection_reason && (
+                          <div className="text-xs text-gray-600 dark:text-gray-400 max-w-xs">
+                            <span className="font-medium">Reason:</span> {request.rejection_reason}
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))}

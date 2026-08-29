@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from app.dependencies.deps import get_db, get_current_super_admin
-from app.models.models import User, Organization, OrganizationStatus, UserRole, Invitation
+from app.models.models import User, Organization, OrganizationStatus, UserRole, Invitation, OrganizationRequest
 from app.schemas.schemas import OrganizationCreate, OrganizationResponse, OrganizationListResponse, AdminListResponse, AuditLogListResponse, AdminStatusUpdate
 
 router = APIRouter(prefix="/super-admin", tags=["Super Admin"])
@@ -762,7 +762,7 @@ def get_platform_analytics(
 ):
     """
     Get platform-wide analytics across all organizations (Super Admin only).
-    Returns 4 key metrics: Organizations, Pending Requests, Admins, Employees.
+    Returns 5 key metrics: Organizations, Pending Organizations, Organization Requests, Admins, Employees.
     """
     total_organizations = db.query(Organization).filter(Organization.is_deleted == False).count()
     total_admins = db.query(User).filter(User.role == UserRole.ADMIN, User.is_deleted == False).count()
@@ -772,9 +772,16 @@ def get_platform_analytics(
         Organization.is_deleted == False
     ).count()
     
+    # Add pending organization requests count
+    from app.models.models import OrganizationRequestStatus
+    pending_org_requests = db.query(OrganizationRequest).filter(
+        OrganizationRequest.status == OrganizationRequestStatus.PENDING
+    ).count()
+    
     return {
         "organizations": total_organizations,
-        "pending_requests": pending_organizations,
+        "pending_organizations": pending_organizations,
+        "organization_requests": pending_org_requests,
         "admins": total_admins,
         "employees": total_employees
     }

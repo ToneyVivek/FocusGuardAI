@@ -31,8 +31,22 @@ def create_organization_request(
     No authentication required - for future landing page integration.
     """
     from app.core.string_utils import normalize_email
+    from app.services.notification import NotificationHelpers
+    from app.models.models import UserRole
     
     normalized_email = normalize_email(request_data.requester_email)
+    
+    # Check if email is already associated with an existing organization/user
+    existing_user = db.query(User).filter(
+        User.email == normalized_email,
+        User.is_deleted == False
+    ).first()
+    
+    if existing_user and existing_user.organization_id:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This email is already associated with an existing organization. Please use another email address."
+        )
     
     # Check for duplicate pending requests with same organization name
     duplicate_org_name = db.query(OrganizationRequest).filter(
@@ -43,7 +57,7 @@ def create_organization_request(
     if duplicate_org_name:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="A pending request for this organization name already exists"
+            detail="Organization name already exists. Please try another name."
         )
     
     # Check for duplicate pending requests from same email
@@ -67,7 +81,7 @@ def create_organization_request(
     if existing_org:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="An organization with this name already exists"
+            detail="Organization name already exists. Please try another name."
         )
     
     # Create organization request
@@ -84,6 +98,29 @@ def create_organization_request(
     db.add(new_request)
     db.commit()
     db.refresh(new_request)
+    
+    # Create notifications for all Super Admins
+    super_admins = db.query(User).filter(
+        User.role == UserRole.SUPER_ADMIN,
+        User.is_deleted == False
+    ).all()
+    
+    for super_admin in super_admins:
+        try:
+            NotificationHelpers.organization_request(
+                db=db,
+                super_admin_user_id=super_admin.id,
+                requester_name=request_data.requester_full_name,
+                organization_name=request_data.organization_name,
+                request_id=new_request.id,
+            )
+        except Exception as e:
+            # Log error but don't fail the request creation
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Failed to create notification for Super Admin {super_admin.id}: {e}")
+            # Rollback to reset session state after notification failure
+            db.rollback()
     
     # Log audit action
     _log_audit(
@@ -287,12 +324,20 @@ def approve_organization_request(
 def reject_organization_request(
     request_id: int,
     rejection_data: OrganizationRequestReject,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_super_admin: User = Depends(get_current_super_admin),
 ):
     """
     Reject an organization request (Super Admin only).
+    Sends rejection email to requester.
     """
+    import logging
+    logger = logging.getLogger(__name__)
+    from app.services.email import send_organization_request_rejection_email
+    
+    logger.info("[ORG REJECTION] Reject request received | request_id=%s", request_id)
+    
     # Get the request
     org_request = db.query(OrganizationRequest).filter(OrganizationRequest.id == request_id).first()
     if not org_request:
@@ -308,6 +353,14 @@ def reject_organization_request(
             detail=f"Request is {org_request.status} and cannot be rejected"
         )
     
+    logger.info(
+        "[ORG REJECTION] Request details | request_id=%s | email=%s | org_name=%s | reason=%s",
+        org_request.id,
+        org_request.requester_email,
+        org_request.organization_name,
+        rejection_data.reason
+    )
+    
     # Update request status
     org_request.status = OrganizationRequestStatus.REJECTED
     org_request.rejection_reason = rejection_data.reason
@@ -315,6 +368,20 @@ def reject_organization_request(
     org_request.reviewed_at = datetime.now(timezone.utc)
     
     db.commit()
+    logger.info("[ORG REJECTION] Request committed successfully | request_id=%s", org_request.id)
+    
+    # Send rejection email in background task
+    logger.info(
+        "[ORG REJECTION] Scheduling rejection email for %s",
+        org_request.requester_email
+    )
+    background_tasks.add_task(
+        send_organization_request_rejection_email,
+        to_email=org_request.requester_email,
+        requester_name=org_request.requester_full_name,
+        organization_name=org_request.organization_name,
+        rejection_reason=rejection_data.reason,
+    )
     
     # Log audit action
     _log_audit(

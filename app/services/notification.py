@@ -282,3 +282,23 @@ class NotificationHelpers:
             organization_id=organization_id,
             reference_type="analytics",
         )
+
+    @staticmethod
+    def organization_request(
+        db: Session,
+        super_admin_user_id: int,
+        requester_name: str,
+        organization_name: str,
+        request_id: int,
+    ) -> Notification:
+        """Create notification for Super Admin about new organization request."""
+        return NotificationService.create_notification(
+            db=db,
+            user_id=super_admin_user_id,
+            notification_type=NotificationType.ORGANIZATION_REQUEST,
+            title="New Organization Request",
+            message=f"A new organization request has been submitted by {requester_name} for {organization_name}.",
+            organization_id=None,  # Super Admin notifications are not org-scoped
+            reference_id=request_id,
+            reference_type="organization_request",
+        )

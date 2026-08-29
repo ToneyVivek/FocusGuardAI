@@ -88,8 +88,8 @@ export const SuperAdminAnalyticsPage: React.FC = () => {
               color="blue"
             />
             <KPICard
-              title="Pending Requests"
-              value={analytics.pending_requests}
+              title="Organization Requests"
+              value={analytics.organization_requests}
               icon={<TrendingUp className="text-yellow-600 dark:text-yellow-400" />}
               color="yellow"
             />

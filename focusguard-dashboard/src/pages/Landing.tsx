@@ -18,6 +18,7 @@ import {
   Lock,
   Database,
   Server,
+  Info,
   Code,
   ChevronRight,
   Eye,
@@ -73,10 +74,17 @@ const LandingPage: React.FC = () => {
         });
       }, 3000);
     } catch (error) {
-      console.error('Organization request submission failed:', error);
-      setSubmitError(
-        error instanceof Error ? error.message : 'Failed to submit organization request. Please try again.'
-      );
+      // Extract error message from axios error response
+      let errorMessage = 'Failed to submit organization request. Please try again.';
+      if (error && typeof error === 'object' && 'response' in error) {
+        const axiosError = error as any;
+        errorMessage = axiosError.response?.data?.detail || 
+                      axiosError.response?.data?.message ||
+                      errorMessage;
+      }
+      // Log only the backend error message, not the full Axios error
+      console.log('Organization request validation error:', errorMessage);
+      setSubmitError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -1152,6 +1160,18 @@ const LandingPage: React.FC = () => {
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
                       placeholder="john@company.com"
                     />
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-medium text-blue-900 mb-1">Important</p>
+                      <p className="text-sm text-blue-800">
+                        If your email is already associated with an existing organization, please use a different email address when requesting a new organization.
+                      </p>
+                    </div>
                   </div>
                 </div>
 

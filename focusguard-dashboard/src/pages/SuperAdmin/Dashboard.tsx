@@ -95,10 +95,12 @@ export const SuperAdminDashboardPage: React.FC = () => {
             color="blue"
           />
           <KPICard
-            title="Pending Organizations"
-            value={analytics.pending_requests}
+            title="Organization Requests"
+            value={analytics.organization_requests}
+            subtitle="Pending review"
             icon={<Clock className="text-yellow-600 dark:text-yellow-400" />}
             color="yellow"
+            onClick={() => navigate('/super-admin/organization-requests')}
           />
           <KPICard
             title="Total Admins"
@@ -186,9 +188,11 @@ interface KPICardProps {
   value: number;
   icon: React.ReactNode;
   color: 'blue' | 'yellow' | 'green' | 'purple';
+  subtitle?: string;
+  onClick?: () => void;
 }
 
-const KPICard: React.FC<KPICardProps> = ({ title, value, icon, color }) => {
+const KPICard: React.FC<KPICardProps> = ({ title, value, icon, color, subtitle, onClick }) => {
   const colorClasses = {
     blue: 'bg-blue-50 border-blue-200',
     yellow: 'bg-yellow-50 border-yellow-200',
@@ -197,11 +201,15 @@ const KPICard: React.FC<KPICardProps> = ({ title, value, icon, color }) => {
   };
 
   return (
-    <div className={`bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6`}>
+    <div 
+      className={`bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6 ${onClick ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors' : ''}`}
+      onClick={onClick}
+    >
       <div className="flex items-center justify-between">
         <div>
           <p className="text-gray-600 dark:text-gray-400 text-sm">{title}</p>
           <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{value}</p>
+          {subtitle && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{subtitle}</p>}
         </div>
         <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
           {icon}

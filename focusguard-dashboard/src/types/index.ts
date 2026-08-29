@@ -269,7 +269,8 @@ export interface TopOrganizationResponse extends PaginatedResponse<TopOrganizati
 
 export interface SuperAdminAnalytics {
   organizations: number;
-  pending_requests: number;
+  pending_organizations: number;
+  organization_requests: number;
   admins: number;
   employees: number;
 }
